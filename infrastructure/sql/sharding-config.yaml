@@ -1,0 +1,350 @@
+# ShardingSphere 分片配置
+# 支持数据库分片、读写分离、分布式事务等
+
+schemaName: payment_platform
+
+dataSources:
+  # 参考数据库（不参与分片）
+  payment_ref:
+    url: jdbc:mysql://localhost:3306/payment_ref?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${DATASOURCE_PASSWORD:root}
+    driverClassName: com.mysql.cj.jdbc.Driver
+    connectionTimeoutMilliseconds: 30000
+    idleTimeoutMilliseconds: 60000
+    maxLifetimeMilliseconds: 1800000
+    maxPoolSize: 50
+    minPoolSize: 10
+
+  # 分片数据库0
+  payment_db_0:
+    url: jdbc:mysql://localhost:3306/payment_db_0?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${DATASOURCE_PASSWORD:root}
+    driverClassName: com.mysql.cj.jdbc.Driver
+    connectionTimeoutMilliseconds: 30000
+    idleTimeoutMilliseconds: 60000
+    maxLifetimeMilliseconds: 1800000
+    maxPoolSize: 50
+    minPoolSize: 10
+
+  # 分片数据库1
+  payment_db_1:
+    url: jdbc:mysql://localhost:3306/payment_db_1?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${DATASOURCE_PASSWORD:root}
+    driverClassName: com.mysql.cj.jdbc.Driver
+    connectionTimeoutMilliseconds: 30000
+    idleTimeoutMilliseconds: 60000
+    maxLifetimeMilliseconds: 1800000
+    maxPoolSize: 50
+    minPoolSize: 10
+
+  # 分片数据库2
+  payment_db_2:
+    url: jdbc:mysql://localhost:3306/payment_db_2?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${DATASOURCE_PASSWORD:root}
+    driverClassName: com.mysql.cj.jdbc.Driver
+    connectionTimeoutMilliseconds: 30000
+    idleTimeoutMilliseconds: 60000
+    maxLifetimeMilliseconds: 1800000
+    maxPoolSize: 50
+    minPoolSize: 10
+
+  # 分片数据库3
+  payment_db_3:
+    url: jdbc:mysql://localhost:3306/payment_db_3?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${DATASOURCE_PASSWORD:root}
+    driverClassName: com.mysql.cj.jdbc.Driver
+    connectionTimeoutMilliseconds: 30000
+    idleTimeoutMilliseconds: 60000
+    maxLifetimeMilliseconds: 1800000
+    maxPoolSize: 50
+    minPoolSize: 10
+
+rules:
+  # 分片规则
+  - !SHARDING
+    tables:
+      # 支付交易表 - 按merchant_id分片
+      payment_transaction:
+        actualDataNodes: payment_db_${0..3}.payment_transaction
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: transaction_id
+          keyGeneratorName: snowflake
+
+      # 支付订单表 - 按merchant_id分片
+      payment_order:
+        actualDataNodes: payment_db_${0..3}.payment_order
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: order_id
+          keyGeneratorName: snowflake
+
+      # 支付方式表 - 按merchant_id分片
+      payment_method:
+        actualDataNodes: payment_db_${0..3}.payment_method
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: method_id
+          keyGeneratorName: snowflake
+
+      # 退款记录表 - 按merchant_id分片
+      payment_refund:
+        actualDataNodes: payment_db_${0..3}.payment_refund
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: refund_id
+          keyGeneratorName: snowflake
+
+      # 领域事件表 - 按merchant_id分片
+      domain_event:
+        actualDataNodes: payment_db_${0..3}.domain_event
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: event_id
+          keyGeneratorName: snowflake
+
+      # 风险评估表 - 按merchant_id分片
+      risk_assessment:
+        actualDataNodes: payment_db_${0..3}.risk_assessment
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: assessment_id
+          keyGeneratorName: snowflake
+
+      # 支付路由记录表 - 按merchant_id分片
+      payment_routing:
+        actualDataNodes: payment_db_${0..3}.payment_routing
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: routing_id
+          keyGeneratorName: snowflake
+
+      # 商户账户流水表 - 按merchant_id分片
+      merchant_account_transaction:
+        actualDataNodes: payment_db_${0..3}.merchant_account_transaction
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: transaction_id
+          keyGeneratorName: snowflake
+
+      # 支付统计物化视图 - 按merchant_id分片
+      payment_statistics_materialized:
+        actualDataNodes: payment_db_${0..3}.payment_statistics_materialized
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+
+      # 商户余额物化视图 - 按merchant_id分片
+      merchant_balance_materialized:
+        actualDataNodes: payment_db_${0..3}.merchant_balance_materialized
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+
+      # 通知记录表 - 按merchant_id分片
+      notification_record:
+        actualDataNodes: payment_db_${0..3}.notification_record
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: notification_id
+          keyGeneratorName: snowflake
+
+      # 审计日志表 - 按merchant_id分片
+      audit_log:
+        actualDataNodes: payment_db_${0..3}.audit_log
+        tableStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        databaseStrategy:
+          standard:
+            shardingColumn: merchant_id
+            shardingAlgorithmName: merchant_id_mod
+        keyGenerateStrategy:
+          column: log_id
+          keyGeneratorName: snowflake
+
+    # 广播表（所有分片数据库都有相同数据）
+    broadcastTables:
+      - shard_info
+      - event_processing_status
+      - payment_status_materialized
+
+    # 绑定表
+    bindingTableGroups:
+      - payment_transaction, payment_order, payment_method, payment_refund
+      - domain_event, event_snapshot, payment_transaction_snapshot
+
+    # 分片算法
+    shardingAlgorithms:
+      merchant_id_mod:
+        type: MOD
+        props:
+          sharding-count: 4
+
+    # 主键生成器
+    keyGenerators:
+      snowflake:
+        type: SNOWFLAKE
+        props:
+          max-vibration-offset: 1
+          max-tolerate-time-difference-milliseconds: 1000
+
+  # 读写分离规则（如果需要）
+  - !READWRITE_SPLITTING
+    dataSources:
+      payment_ref_rw:
+        staticStrategy:
+          writeDataSourceName: payment_ref
+          readDataSourceNames:
+            - payment_ref
+        loadBalancerName: round_robin
+
+    loadBalancers:
+      round_robin:
+        type: ROUND_ROBIN
+
+  # 加密规则（敏感数据加密）
+  - !ENCRYPT
+    tables:
+      payment_method:
+        columns:
+          card_info:
+            cipherColumn: card_info_cipher
+            encryptorName: aes_encryptor
+          payment_details:
+            cipherColumn: payment_details_cipher
+            encryptorName: aes_encryptor
+
+    encryptors:
+      aes_encryptor:
+        type: AES
+        props:
+          aes-key-value: ${ENCRYPT_KEY:payment-platform-aes-key-2023}
+
+  # 影子库规则（用于测试）
+  - !SHADOW
+    dataSources:
+      shadow_dataSource:
+        sourceDataSourceName: payment_db_0
+        shadowDataSourceName: payment_db_0_shadow
+
+    tables:
+      payment_transaction:
+        dataSourceNames:
+          - shadow_dataSource
+        shadowAlgorithmNames:
+          - user_id_match_algorithm
+
+    shadowAlgorithms:
+      user_id_match_algorithm:
+        type: VALUE_MATCH
+        props:
+          column: customer_id
+          operation: regex
+          value: "test_.*"
+
+# 属性配置
+props:
+  # SQL显示
+  sql-show: false
+  # SQL简单显示
+  sql-simple: false
+  # 检查表元数据
+  check-table-metadata-enabled: false
+  # 最大连接数
+  max-connections-size-per-query: 1
+  # 内嵌模式是否启动
+  accept-connections-size: 16
+  # 执行引擎类型
+  executor-size: 16
+  # 事务超时时间（秒）
+  transaction-timeout: 300
+  # 最大允许结果集大小
+  max-allow-connections-size: 256
+  # 是否开启查询缓存
+  query-with-cipher-column: true
+  # 检查重复表
+  check-duplicate-table-enabled: false
+  # SQL执行超时时间（毫秒）
+  sql-execute-timeout-milliseconds: 30000
+  # 最大结果集大小
+  max-result-size: 1000000

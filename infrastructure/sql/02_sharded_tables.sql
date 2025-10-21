@@ -273,3 +273,190 @@ CREATE TABLE IF NOT EXISTS `audit_log` (
     INDEX `idx_created_at` (`created_at`),
     INDEX `idx_trace_id` (`trace_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='审计日志表';
+
+-- ==================== 通知服务相关表 ====================
+
+-- 通知聚合根表
+CREATE TABLE IF NOT EXISTS `notification` (
+    `notification_id` VARCHAR(64) PRIMARY KEY COMMENT '通知ID',
+    `event_id` VARCHAR(64) NOT NULL COMMENT '事件ID',
+    `merchant_id` BIGINT COMMENT '商户ID',
+
+    -- 通知信息
+    `notification_type` VARCHAR(32) NOT NULL COMMENT '通知类型: PAYMENT_RESULT, REFUND_RESULT, ACCOUNT_CHANGE, etc.',
+    `recipient_type` VARCHAR(20) NOT NULL COMMENT '接收者类型: MERCHANT, CUSTOMER, ADMIN, SYSTEM',
+    `recipient_address` VARCHAR(256) NOT NULL COMMENT '接收者地址',
+
+    -- 内容信息
+    `subject` VARCHAR(256) COMMENT '主题',
+    `content` TEXT NOT NULL COMMENT '通知内容',
+    `template_id` VARCHAR(64) COMMENT '模板ID',
+    `template_data` JSON COMMENT '模板数据',
+
+    -- 状态信息
+    `status` VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT '通知状态: PENDING, SENDING, SENT, DELIVERED, FAILED, CANCELLED',
+    `priority` VARCHAR(20) NOT NULL DEFAULT 'NORMAL' COMMENT '优先级: LOW, NORMAL, HIGH, URGENT',
+
+    -- 发送信息
+    `send_attempts` INT NOT NULL DEFAULT 0 COMMENT '发送尝试次数',
+    `max_attempts` INT NOT NULL DEFAULT 3 COMMENT '最大尝试次数',
+    `next_retry_at` TIMESTAMP(3) NULL COMMENT '下次重试时间',
+
+    -- 时间信息
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    `updated_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+    `sent_at` TIMESTAMP(3) NULL COMMENT '发送时间',
+    `scheduled_at` TIMESTAMP(3) NULL COMMENT '计划发送时间',
+
+    -- 扩展信息
+    `metadata` JSON COMMENT '扩展元数据',
+
+    INDEX `idx_event_status` (`event_id`, `status`),
+    INDEX `idx_merchant_status` (`merchant_id`, `status`),
+    INDEX `idx_type_priority` (`notification_type`, `priority`),
+    INDEX `idx_next_retry` (`next_retry_at`, `status`),
+    INDEX `idx_recipient_address` (`recipient_address`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知表';
+
+-- 投递记录表
+CREATE TABLE IF NOT EXISTS `delivery_record` (
+    `record_id` VARCHAR(64) PRIMARY KEY COMMENT '记录ID',
+    `notification_id` VARCHAR(64) NOT NULL COMMENT '通知ID',
+
+    -- 投递信息
+    `delivery_channel` VARCHAR(32) NOT NULL COMMENT '投递渠道: EMAIL, SMS, WEBHOOK, DINGTALK, WECHAT, PUSH',
+    `recipient_address` VARCHAR(256) NOT NULL COMMENT '投递地址',
+
+    -- 状态信息
+    `delivery_status` VARCHAR(20) NOT NULL COMMENT '投递状态: PENDING, ATTEMPTING, SUCCESS, FAILED, TIMEOUT, BOUNCED, REJECTED, CANCELLED',
+    `response_code` VARCHAR(32) COMMENT '响应码',
+    `response_message` TEXT COMMENT '响应消息',
+    `provider_response` TEXT COMMENT '服务商响应',
+    `error_details` TEXT COMMENT '错误详情',
+
+    -- 重试信息
+    `attempt_count` INT NOT NULL DEFAULT 0 COMMENT '尝试次数',
+    `max_attempts` INT NOT NULL DEFAULT 3 COMMENT '最大尝试次数',
+    `next_retry_at` TIMESTAMP(3) NULL COMMENT '下次重试时间',
+
+    -- 时间信息
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    `updated_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+    `last_attempt_at` TIMESTAMP(3) NULL COMMENT '最后尝试时间',
+    `delivered_at` TIMESTAMP(3) NULL COMMENT '投递成功时间',
+
+    -- 性能统计
+    `delivery_duration_millis` BIGINT COMMENT '投递耗时(毫秒)',
+
+    FOREIGN KEY (`notification_id`) REFERENCES `notification`(`notification_id`),
+    INDEX `idx_notification_status` (`notification_id`, `delivery_status`),
+    INDEX `idx_channel_status` (`delivery_channel`, `delivery_status`),
+    INDEX `idx_recipient_address` (`recipient_address`),
+    INDEX `idx_next_retry` (`next_retry_at`, `delivery_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='投递记录表';
+
+-- 通知模板表
+CREATE TABLE IF NOT EXISTS `notification_template` (
+    `template_id` VARCHAR(64) PRIMARY KEY COMMENT '模板ID',
+    `template_code` VARCHAR(50) UNIQUE NOT NULL COMMENT '模板代码',
+    `template_name` VARCHAR(100) NOT NULL COMMENT '模板名称',
+    `template_type` VARCHAR(32) NOT NULL COMMENT '模板类型: EMAIL, SMS, WEBHOOK, DINGTALK, WECHAT, PUSH',
+    `category` VARCHAR(32) NOT NULL COMMENT '模板分类: PAYMENT, REFUND, ACCOUNT, SECURITY, MARKETING, SYSTEM, VERIFICATION',
+
+    -- 模板内容
+    `subject_template` VARCHAR(200) COMMENT '主题模板',
+    `content_template` TEXT NOT NULL COMMENT '内容模板',
+    `html_content_template` TEXT COMMENT 'HTML内容模板',
+
+    -- 模板配置
+    `variables` JSON COMMENT '模板变量定义',
+    `tags` JSON COMMENT '标签列表',
+
+    -- 状态信息
+    `status` VARCHAR(20) NOT NULL DEFAULT 'DRAFT' COMMENT '模板状态: DRAFT, ACTIVE, INACTIVE, ARCHIVED',
+    `version` INT NOT NULL DEFAULT 1 COMMENT '版本号',
+
+    -- 使用统计
+    `usage_count` BIGINT NOT NULL DEFAULT 0 COMMENT '使用次数',
+    `last_used_at` TIMESTAMP(3) NULL COMMENT '最后使用时间',
+
+    -- 生效时间
+    `effective_from` TIMESTAMP(3) NULL COMMENT '生效时间',
+    `effective_to` TIMESTAMP(3) NULL COMMENT '失效时间',
+
+    -- 创建信息
+    `creator_id` VARCHAR(64) COMMENT '创建者ID',
+    `creator_name` VARCHAR(64) COMMENT '创建者姓名',
+
+    -- 时间信息
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    `updated_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+
+    -- 扩展信息
+    `description` TEXT COMMENT '模板描述',
+
+    INDEX `idx_template_code` (`template_code`),
+    INDEX `idx_template_type_status` (`template_type`, `status`),
+    INDEX `idx_category_status` (`category`, `status`),
+    INDEX `idx_usage_count` (`usage_count`, `last_used_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知模板表';
+
+-- 死信队列表
+CREATE TABLE IF NOT EXISTS `dead_letter_queue` (
+    `id` VARCHAR(64) PRIMARY KEY COMMENT '死信记录ID',
+    `original_record_id` VARCHAR(64) NOT NULL COMMENT '原始记录ID',
+    `notification_id` VARCHAR(64) NOT NULL COMMENT '通知ID',
+    `delivery_channel` VARCHAR(32) NOT NULL COMMENT '投递渠道',
+    `recipient_address` VARCHAR(256) NOT NULL COMMENT '接收者地址',
+
+    -- 失败信息
+    `attempt_count` INT NOT NULL COMMENT '尝试次数',
+    `max_attempts` INT NOT NULL COMMENT '最大尝试次数',
+    `response_code` VARCHAR(32) COMMENT '响应码',
+    `response_message` TEXT COMMENT '响应消息',
+    `error_details` TEXT COMMENT '错误详情',
+
+    -- 处理信息
+    `reason` VARCHAR(512) NOT NULL COMMENT '移入死信队列原因',
+    `status` VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT '处理状态: PENDING, REPROCESSED, IGNORED',
+    `retry_count` INT NOT NULL DEFAULT 0 COMMENT '重试次数',
+    `reprocessed_at` TIMESTAMP(3) NULL COMMENT '重新处理时间',
+
+    -- 时间信息
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+
+    INDEX `idx_notification_id` (`notification_id`),
+    INDEX `idx_status` (`status`),
+    INDEX `idx_channel` (`delivery_channel`),
+    INDEX `idx_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='死信队列表';
+
+-- 通知触发事件记录表
+CREATE TABLE IF NOT EXISTS `notification_event_log` (
+    `event_id` VARCHAR(64) PRIMARY KEY COMMENT '事件ID',
+    `notification_id` VARCHAR(64) NOT NULL COMMENT '通知ID',
+    `event_type` VARCHAR(64) NOT NULL COMMENT '事件类型',
+    `event_data` JSON NOT NULL COMMENT '事件数据',
+    `event_status` VARCHAR(20) NOT NULL COMMENT '事件状态',
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    `processed_at` TIMESTAMP(3) NULL COMMENT '处理时间',
+
+    FOREIGN KEY (`notification_id`) REFERENCES `notification`(`notification_id`),
+    INDEX `idx_notification_event` (`notification_id`, `event_type`),
+    INDEX `idx_event_status` (`event_status`),
+    INDEX `idx_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知触发事件记录表';
+
+-- ==================== 事件溯源相关表 ====================
+
+-- 支付交易快照表
+CREATE TABLE IF NOT EXISTS `payment_transaction_snapshot` (
+    `transaction_id` VARCHAR(64) NOT NULL COMMENT '交易ID',
+    `version` INT NOT NULL COMMENT '聚合版本',
+    `snapshot_data` JSON NOT NULL COMMENT '快照数据',
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+
+    PRIMARY KEY (`transaction_id`, `version`),
+    INDEX `idx_created_at` (`created_at`),
+    INDEX `idx_version` (`version`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='支付交易快照表';

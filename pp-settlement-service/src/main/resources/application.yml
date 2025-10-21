@@ -1,0 +1,152 @@
+# 结算服务配置文件
+server:
+  port: 8084
+
+spring:
+  application:
+    name: pp-settlement-service
+
+  profiles:
+    active: dev
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/payment_settlement?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 300000
+      connection-timeout: 30000
+      max-lifetime: 1800000
+
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 4
+    timeout: 3000
+    lettuce:
+      pool:
+        max-active: 20
+        max-wait: -1
+        max-idle: 10
+        min-idle: 0
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+        service: pp-settlement-service
+      config:
+        server-addr: localhost:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+        file-extension: yml
+        refresh-enabled: true
+
+# MyBatis Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: com.pp.settlement.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: true
+    lazy-loading-enabled: true
+    multiple-result-sets-enabled: true
+  global-config:
+    db-config:
+      id-type: ASSIGN_ID
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Dubbo配置
+dubbo:
+  application:
+    name: pp-settlement-service
+  registry:
+    address: nacos://localhost:8848
+    group: DEFAULT_GROUP
+  protocol:
+    name: dubbo
+    port: -1
+  scan:
+    base-packages: com.pp.settlement.service.impl
+
+# RocketMQ配置
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: SETTLEMENT_PRODUCER_GROUP
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+  consumer:
+    group: SETTLEMENT_CONSUMER_GROUP
+    consume-thread-min: 5
+    consume-thread-max: 20
+    consume-timeout: 60000
+
+# 日志配置
+logging:
+  level:
+    com.pp.settlement: DEBUG
+    org.apache.dubbo: INFO
+    org.apache.rocketmq: INFO
+  pattern:
+    console: '%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n'
+    file: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n'
+  file:
+    name: logs/pp-settlement-service.log
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# 结算服务特定配置
+settlement:
+  # 结算配置
+  settlement:
+    # 每日结算时间（cron表达式）
+    daily-settlement-time: "0 0 2 * * ?"
+    # 结算最小金额
+    min-settlement-amount: 10.00
+    # 结算批量处理大小
+    batch-size: 100
+    # 重试次数
+    retry-times: 3
+    # 重试间隔（秒）
+    retry-interval: 60
+
+  # 对账配置
+  reconciliation:
+    # 每日对账时间（cron表达式）
+    daily-reconciliation-time: "0 30 1 * * ?"
+    # 对账时间窗口（小时）
+    time-window-hours: 24
+    # 匹配容差金额
+    amount-tolerance: 0.01
+    # 自动处理差异
+    auto-handle-differences: true
+    # 差异处理超时时间（小时）
+    difference-timeout-hours: 72
+
+  # 线程池配置
+  thread-pool:
+    # 核心线程数
+    core-pool-size: 10
+    # 最大线程数
+    max-pool-size: 50
+    # 队列容量
+    queue-capacity: 1000
+    # 线程存活时间（秒）
+    keep-alive-seconds: 60

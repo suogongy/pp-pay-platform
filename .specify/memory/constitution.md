@@ -1,77 +1,77 @@
-# PP Pay Platform Constitution
+# PP支付平台章程
 
-## Core Principles
+## 核心原则
 
-### I. Learning-Oriented Architecture
-This platform is designed for **learning and research purposes**. Code implementation must prioritize **functional completeness and logical clarity** over production-grade security, performance, and compliance standards. The architecture should be understandable, well-documented, and educational while demonstrating modern microservices patterns.
+### I. 学习导向架构
+本平台专为**学习和研究目的**而设计。代码实现必须优先考虑**功能完整性和逻辑清晰性**，而非生产级的安全、性能和合规标准。架构应具有可理解性、文档完善性和教育性，同时展示现代微服务模式。
 
-### II. Spring Cloud Alibaba Microservices
-The system MUST use **Spring Cloud Alibaba** as the microservices foundation. All inter-service communication MUST use **Apache Dubbo** as the RPC framework. Service boundaries should align with payment domain concepts: user management, merchant management, payment processing, order management, risk control, and settlement.
+### II. Spring Cloud Alibaba微服务
+系统必须使用**Spring Cloud Alibaba**作为微服务基础架构。所有服务间通信必须使用**Apache Dubbo**作为RPC框架。服务边界应与支付领域概念保持一致：用户管理、商户管理、支付处理、订单管理、风险控制和结算。
 
-### III. Technology Stack Mandates
-**Frontend Requirements:**
-- User interfaces MUST be built with **Next.js** framework
-- Styling MUST use **Tailwind CSS**
-- Language MUST be **TypeScript** for type safety
+### III. 技术栈要求
+**前端要求：**
+- 用户界面必须使用**Next.js**框架构建
+- 样式必须使用**Tailwind CSS**
+- 语言必须使用**TypeScript**以确保类型安全
 
-**Backend Requirements:**
-- Parent project management MUST use **Maven**
-- Data access layer MUST use **MyBatis-Plus** ORM with MySQL
-- Database sharding MUST use **ShardingSphere** for scalability
-- Caching MUST use **Redis** (distributed) and **Caffeine** (local)
-- Message queuing MUST use **RocketMQ** for async communication
-- API gateway MUST use **Spring Cloud Gateway**
+**后端要求：**
+- 父项目管理必须使用**Maven**
+- 数据访问层必须使用**MyBatis-Plus** ORM配合MySQL
+- 数据库分片必须使用**ShardingSphere**实现可扩展性
+- 缓存必须使用**Redis**（分布式）和**Caffeine**（本地）
+- 消息队列必须使用**RocketMQ**进行异步通信
+- API网关必须使用**Spring Cloud Gateway**
 
-### IV. Payment Flow Coverage
-The system MUST implement all core payment platform workflows:
-- User and merchant management with role-based access
-- Payment channel integration and routing
-- Payment transaction processing (pay, refund, query)
-- Order lifecycle management
-- Basic risk control rules and fraud detection
-- Reconciliation and settlement processes
-- Notification and messaging systems
+### IV. 支付流程覆盖
+系统必须实现所有核心支付平台工作流：
+- 基于角色访问的用户和商户管理
+- 支付渠道集成和路由
+- 支付交易处理（支付、退款、查询）
+- 订单生命周期管理
+- 基础风险控制规则和欺诈检测
+- 对账和结算流程
+- 通知和消息系统
 
-### V. API Design Standards
-All backend APIs MUST follow **RESTful** design principles with **JSON** response format. Interface documentation must be clear and comprehensive to support frontend-backend integration. Error handling must be consistent and informative for debugging purposes.
+### V. API设计标准
+所有后端API必须遵循**RESTful**设计原则，采用**JSON**响应格式。接口文档必须清晰全面，以支持前后端集成。错误处理必须一致且信息丰富，便于调试。
 
-### VI. Data Security Principles
-While this is a research platform, data models MUST demonstrate security concepts:
-- Sensitive data fields (passwords, payment details) MUST be identified and properly handled
-- Simple hashing may be used for passwords (research-grade security acceptable)
-- Data transmission models should include encryption placeholders
-- Audit trail concepts should be implemented in data models
+### VI. 数据安全原则
+虽然这是一个研究平台，但数据模型必须体现安全概念：
+- 敏感数据字段（密码、支付详情）必须被识别并妥善处理
+- 密码可以使用简单哈希（研究级安全可接受）
+- 数据传输模型应包含加密占位符
+- 数据模型中应实现审计跟踪概念
 
-## Additional Constraints
+## 附加约束
 
-### Development Standards
-- Code MUST be well-commented to explain payment domain concepts
-- Database schemas MUST include proper indexing strategies for payment queries
-- Transaction boundaries MUST be clearly defined for payment operations
-- Error handling MUST account for payment-specific failure scenarios
+### 开发标准
+- 代码必须充分注释以解释支付领域概念
+- 数据库架构必须包含适合支付查询的索引策略
+- 事务边界必须为支付操作明确定义
+- 错误处理必须考虑支付特定的故障场景
 
-### Performance Considerations
-- Payment processing paths should be optimized for low latency
-- Caching strategies should be implemented for frequently accessed payment data
-- Database queries should be optimized for high-volume payment transactions
-- Monitoring should be implemented for key payment metrics
+### 性能考虑
+- 支付处理路径应针对低延迟进行优化
+- 应为频繁访问的支付数据实现缓存策略
+- 数据库查询应为高并发支付交易进行优化
+- 应为关键支付指标实现监控
 
-## Governance
+## 治理
 
-### Constitution Compliance
-This constitution supersedes all other development practices. All implementation plans, specifications, and tasks must verify compliance with these principles before proceeding. Any complexity or deviation from these principles must be explicitly justified and documented.
+### 章程合规性
+本章程优先于所有其他开发实践。所有实施计划、规范和任务在继续进行前必须验证符合这些原则。任何复杂性或与这些原则的偏差必须明确合理化并记录在案。
 
-### Amendment Process
-Amendments require:
-1. Documented rationale for change
-2. Impact analysis on existing components
-3. Updated implementation guidance
-4. Version increment following semantic versioning
+### 修订流程
+修订需要：
+1. 变更的已记录理由
+2. 对现有组件的影响分析
+3. 更新的实施指导
+4. 遵循语义化版本控制的版本递增
 
-### Quality Assurance
-- All code changes must pass automated testing
-- Payment workflows must be end-to-end tested
-- Integration tests must cover inter-service communication
-- Code reviews must verify constitution compliance
+### 质量保证
+- 所有代码更改必须通过自动化测试
+- 支付工作流必须进行端到端测试
+- 集成测试必须覆盖服务间通信
+- 代码审查必须验证章程合规性
 
-**Version**: 1.0.0 | **Ratified**: 2025-10-21 | **Last Amended**: 2025-10-21
+**版本**：1.0.0 | **批准日期**：2025-10-21 | **最后修订**：2025-10-21
