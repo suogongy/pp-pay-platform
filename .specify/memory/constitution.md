@@ -1,50 +1,77 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# PP Pay Platform Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Learning-Oriented Architecture
+This platform is designed for **learning and research purposes**. Code implementation must prioritize **functional completeness and logical clarity** over production-grade security, performance, and compliance standards. The architecture should be understandable, well-documented, and educational while demonstrating modern microservices patterns.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Spring Cloud Alibaba Microservices
+The system MUST use **Spring Cloud Alibaba** as the microservices foundation. All inter-service communication MUST use **Apache Dubbo** as the RPC framework. Service boundaries should align with payment domain concepts: user management, merchant management, payment processing, order management, risk control, and settlement.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Technology Stack Mandates
+**Frontend Requirements:**
+- User interfaces MUST be built with **Next.js** framework
+- Styling MUST use **Tailwind CSS**
+- Language MUST be **TypeScript** for type safety
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Backend Requirements:**
+- Parent project management MUST use **Maven**
+- Data access layer MUST use **MyBatis-Plus** ORM with MySQL
+- Database sharding MUST use **ShardingSphere** for scalability
+- Caching MUST use **Redis** (distributed) and **Caffeine** (local)
+- Message queuing MUST use **RocketMQ** for async communication
+- API gateway MUST use **Spring Cloud Gateway**
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### IV. Payment Flow Coverage
+The system MUST implement all core payment platform workflows:
+- User and merchant management with role-based access
+- Payment channel integration and routing
+- Payment transaction processing (pay, refund, query)
+- Order lifecycle management
+- Basic risk control rules and fraud detection
+- Reconciliation and settlement processes
+- Notification and messaging systems
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### V. API Design Standards
+All backend APIs MUST follow **RESTful** design principles with **JSON** response format. Interface documentation must be clear and comprehensive to support frontend-backend integration. Error handling must be consistent and informative for debugging purposes.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### VI. Data Security Principles
+While this is a research platform, data models MUST demonstrate security concepts:
+- Sensitive data fields (passwords, payment details) MUST be identified and properly handled
+- Simple hashing may be used for passwords (research-grade security acceptable)
+- Data transmission models should include encryption placeholders
+- Audit trail concepts should be implemented in data models
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Additional Constraints
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### Development Standards
+- Code MUST be well-commented to explain payment domain concepts
+- Database schemas MUST include proper indexing strategies for payment queries
+- Transaction boundaries MUST be clearly defined for payment operations
+- Error handling MUST account for payment-specific failure scenarios
+
+### Performance Considerations
+- Payment processing paths should be optimized for low latency
+- Caching strategies should be implemented for frequently accessed payment data
+- Database queries should be optimized for high-volume payment transactions
+- Monitoring should be implemented for key payment metrics
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### Constitution Compliance
+This constitution supersedes all other development practices. All implementation plans, specifications, and tasks must verify compliance with these principles before proceeding. Any complexity or deviation from these principles must be explicitly justified and documented.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+### Amendment Process
+Amendments require:
+1. Documented rationale for change
+2. Impact analysis on existing components
+3. Updated implementation guidance
+4. Version increment following semantic versioning
+
+### Quality Assurance
+- All code changes must pass automated testing
+- Payment workflows must be end-to-end tested
+- Integration tests must cover inter-service communication
+- Code reviews must verify constitution compliance
+
+**Version**: 1.0.0 | **Ratified**: 2025-10-21 | **Last Amended**: 2025-10-21

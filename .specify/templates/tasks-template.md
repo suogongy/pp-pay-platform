@@ -17,10 +17,11 @@ description: "Task list template for feature implementation"
 - Include exact file paths in descriptions
 
 ## Path Conventions
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
-- Paths shown below assume single project - adjust based on plan.md structure
+- **Spring Cloud Alibaba Microservices**: `pp-[service-name]/src/main/java/`, `pp-[service-name]/src/test/`
+- **Frontend (Next.js)**: `frontend/[app-name]/src/`, `frontend/[app-name]/tests/`
+- **Common modules**: `pp-common/pp-common-*/src/main/java/`
+- **Infrastructure**: `infrastructure/sql/`, `infrastructure/docker-compose.yml`
+- Paths shown below assume microservices architecture - adjust based on plan.md structure
 
 <!-- 
   ============================================================================
@@ -45,9 +46,12 @@ description: "Task list template for feature implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+- [ ] T001 Create Spring Cloud Alibaba microservices project structure per implementation plan
+- [ ] T002 Initialize parent POM with dependency management for Spring Cloud Alibaba, Dubbo, MyBatis-Plus, ShardingSphere, Redis, Caffeine, RocketMQ
+- [ ] T003 [P] Configure code formatting and linting tools for Java and TypeScript
+- [ ] T004 [P] Setup Next.js projects for user-portal, merchant-dashboard, admin-console with Tailwind CSS
+- [ ] T005 Setup infrastructure configuration (docker-compose.yml, database schemas)
+- [ ] T006 [P] Configure IDE settings and project templates
 
 ---
 
@@ -57,14 +61,18 @@ description: "Task list template for feature implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-Examples of foundational tasks (adjust based on your project):
+Payment Platform Foundational Tasks:
 
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T007 Setup Spring Cloud Gateway with routing configuration for all microservices
+- [ ] T008 Configure Apache Dubbo RPC framework with service discovery and load balancing
+- [ ] T009 Setup MySQL database with ShardingSphere configuration for payment data sharding
+- [ ] T010 [P] Configure Redis distributed cache and Caffeine local cache strategies
+- [ ] T011 [P] Setup RocketMQ message queues for asynchronous payment processing
+- [ ] T012 Create common payment domain entities (PaymentTransaction, PaymentOrder, PaymentMethod, PaymentChannel, PaymentRefund)
+- [ ] T013 Implement basic authentication and authorization with JWT tokens
+- [ ] T014 Configure comprehensive audit logging for all payment operations
+- [ ] T015 Setup error handling and payment-specific exception management
+- [ ] T016 Configure environment-specific settings (dev, staging, prod)
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -80,17 +88,27 @@ Examples of foundational tasks (adjust based on your project):
 
 **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+**Payment-Specific Testing Requirements:**
+- [ ] T017 [P] [US1] Contract test for payment API endpoints in pp-[service-name]/src/test/java/contract/
+- [ ] T018 [P] [US1] Integration test for payment transaction flow in pp-[service-name]/src/test/java/integration/
+- [ ] T019 [P] [US1] Payment ACID transaction test ensuring data consistency
+- [ ] T020 [P] [US1] Payment concurrency test simulating multiple simultaneous transactions
+- [ ] T021 [P] [US1] Payment security test validating sensitive data handling
+- [ ] T022 [P] [US1] Frontend component test for payment UI in frontend/[app-name]/tests/
+- [ ] T023 [P] [US1] End-to-end payment flow test from UI to backend
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T024 [P] [US1] Create payment entities in pp-common/pp-common-data/src/main/java/
+- [ ] T025 [P] [US1] Create payment DTOs and request/response models
+- [ ] T026 [US1] Implement payment service with Dubbo RPC interface in pp-payment-service/src/main/java/
+- [ ] T027 [US1] Implement payment API endpoints in pp-payment-service/src/main/java/
+- [ ] T028 [US1] Add payment validation and business logic with proper error handling
+- [ ] T029 [US1] Implement payment status tracking and audit logging
+- [ ] T030 [US1] Create frontend payment components in frontend/[app-name]/src/components/
+- [ ] T031 [US1] Implement payment UI pages with TypeScript and Tailwind CSS
+- [ ] T032 [US1] Add payment form validation and user experience flows
+- [ ] T033 [US1] Integrate frontend with backend payment APIs
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -147,12 +165,16 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] TXXX [P] Documentation updates in docs/
-- [ ] TXXX Code cleanup and refactoring
-- [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
-- [ ] TXXX Run quickstart.md validation
+**Payment Platform Polish Tasks:**
+- [ ] T100 [P] Payment performance optimization and load testing
+- [ ] T101 [P] Payment security hardening and vulnerability assessment
+- [ ] T102 Payment reconciliation and settlement batch processing optimization
+- [ ] T103 Documentation updates for payment APIs and architecture
+- [ ] T104 [P] Additional payment unit tests with edge cases
+- [ ] T105 Payment monitoring and alerting setup
+- [ ] T106 Payment data migration and backup strategies
+- [ ] T107 Payment gateway failover and disaster recovery testing
+- [ ] T108 Run comprehensive payment platform validation and quickstart.md testing
 
 ---
 
@@ -239,13 +261,18 @@ With multiple developers:
 
 ## Notes
 
-- [P] tasks = different files, no dependencies
+**Payment Platform Development Guidelines:**
+- [P] tasks = different files/services, no dependencies
 - [Story] label maps task to specific user story for traceability
 - Each user story should be independently completable and testable
-- Verify tests fail before implementing
-- Commit after each task or logical group
+- Verify tests fail before implementing (TDD approach)
+- Commit after each task or logical group with proper commit messages
 - Stop at any checkpoint to validate story independently
-- Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
+- Payment transactions must maintain ACID properties
+- All payment operations must be auditable and logged
+- Sensitive payment data must be properly handled and secured
+- Payment services should be designed for high availability and fault tolerance
+- Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence, payment security vulnerabilities
 
 
 

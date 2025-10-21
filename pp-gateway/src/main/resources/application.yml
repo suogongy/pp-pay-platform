@@ -1,0 +1,109 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: pp-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: nacos-server:8848
+        namespace: dev
+      config:
+        server-addr: nacos-server:8848
+        namespace: dev
+        file-extension: yml
+        shared-configs:
+          - data-id: common-gateway.yml
+            group: DEFAULT_GROUP
+            refresh: true
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # 商户服务路由
+        - id: merchant-service
+          uri: lb://pp-merchant-service
+          predicates:
+            - Path=/api/merchant/**
+          filters:
+            - StripPrefix=2
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 100
+                redis-rate-limiter.burstCapacity: 200
+                key-resolver: "#{@userKeyResolver}"
+
+        # 支付服务路由
+        - id: payment-service
+          uri: lb://pp-payment-service
+          predicates:
+            - Path=/api/payment/**
+          filters:
+            - StripPrefix=2
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 500
+                redis-rate-limiter.burstCapacity: 1000
+                key-resolver: "#{@apiKeyResolver}"
+
+        # 用户服务路由
+        - id: user-service
+          uri: lb://pp-user-service
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=2
+
+        # 订单服务路由
+        - id: order-service
+          uri: lb://pp-order-service
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - StripPrefix=2
+
+        # 风控服务路由
+        - id: risk-service
+          uri: lb://pp-risk-service
+          predicates:
+            - Path=/api/risk/**
+          filters:
+            - StripPrefix=2
+
+        # 结算服务路由
+        - id: settlement-service
+          uri: lb://pp-settlement-service
+          predicates:
+            - Path=/api/settlement/**
+          filters:
+            - StripPrefix=2
+
+        # 通知服务路由
+        - id: notification-service
+          uri: lb://pp-notification-service
+          predicates:
+            - Path=/api/notification/**
+          filters:
+            - StripPrefix=2
+
+# 日志配置
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web.reactive: DEBUG
+    reactor.netty: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
+
+# 管理端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,metrics
+  endpoint:
+    health:
+      show-details: always

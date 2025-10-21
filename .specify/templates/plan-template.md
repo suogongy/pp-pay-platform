@@ -17,21 +17,26 @@
   the iteration process.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Java 17+ (Backend), TypeScript/Next.js (Frontend)
+**Primary Dependencies**: Spring Cloud Alibaba, Apache Dubbo, MyBatis-Plus, ShardingSphere, Redis, Caffeine, RocketMQ, Spring Cloud Gateway, Next.js, Tailwind CSS
+**Storage**: MySQL (with ShardingSphere sharding), Redis (distributed cache), Caffeine (local cache)
+**Testing**: JUnit 5, Mockito, Testcontainers (Backend); Jest, Cypress (Frontend)
+**Target Platform**: Linux server deployment with microservices architecture
+**Project Type**: Multi-module Maven project with microservices + Next.js web application
+**Performance Goals**: Payment processing <500ms p95, 1000+ concurrent transactions, 99.9% uptime for payment paths
+**Constraints**: ACID compliance for financial transactions, PCI DSS concepts (research-level), audit logging for all payment operations
+**Scale/Scope**: 10k+ concurrent users, 1M+ daily transactions, multiple payment channels, real-time settlement processing
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- ✅ **Learning-Oriented Architecture**: Is this feature educational and well-documented?
+- ✅ **Spring Cloud Alibaba Microservices**: Does this use Spring Cloud Alibaba + Dubbo?
+- ✅ **Technology Stack Mandates**: Does this use the mandated tech stack (Next.js, Tailwind, TypeScript, Maven, MyBatis-Plus, ShardingSphere, Redis, Caffeine, RocketMQ, Spring Cloud Gateway)?
+- ✅ **Payment Flow Coverage**: Does this support core payment workflows?
+- ✅ **API Design Standards**: Are APIs RESTful with JSON responses?
+- ✅ **Data Security Principles**: Are sensitive fields properly handled and audited?
 
 ## Project Structure
 
@@ -56,43 +61,80 @@ specs/[###-feature]/
 -->
 
 ```
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+# Option 1: Spring Cloud Alibaba Microservices (DEFAULT)
+pp-pay-platform/ (Maven parent)
+├── pp-gateway/                    # Spring Cloud Gateway
+│   ├── src/main/java/
+│   └── pom.xml
+├── pp-user-service/              # User management microservice
+│   ├── src/main/java/
+│   └── pom.xml
+├── pp-merchant-service/          # Merchant management microservice
+│   ├── src/main/java/
+│   └── pom.xml
+├── pp-payment-service/           # Payment processing microservice
+│   ├── src/main/java/
+│   └── pom.xml
+├── pp-order-service/             # Order management microservice
+│   ├── src/main/java/
+│   └── pom.xml
+├── pp-risk-service/              # Risk control microservice
+│   ├── src/main/java/
+│   └── pom.xml
+├── pp-settlement-service/        # Settlement microservice
+│   ├── src/main/java/
+│   └── pom.xml
+├── pp-notification-service/      # Notification microservice
+│   ├── src/main/java/
+│   └── pom.xml
+├── pp-common/                    # Shared modules (dto, enums, utils)
+│   ├── pp-common-core/
+│   ├── pp-common-security/
+│   └── pp-common-data/
+└── pom.xml                       # Parent POM with dependency management
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
+# Frontend (Next.js applications)
 frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+├── user-portal/                  # Customer-facing payment interface
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── types/
+│   ├── package.json
+│   ├── tailwind.config.js
+│   └── next.config.js
+├── merchant-dashboard/           # Merchant management interface
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── types/
+│   ├── package.json
+│   ├── tailwind.config.js
+│   └── next.config.js
+└── admin-console/                # Platform administration interface
+    ├── src/
+    │   ├── components/
+    │   ├── pages/
+    │   ├── services/
+    │   └── types/
+    ├── package.json
+    ├── tailwind.config.js
+    └── next.config.js
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+# Infrastructure & Configuration
+infrastructure/
+├── docker-compose.yml            # Local development environment
+├── sql/                         # Database schemas and migrations
+│   ├── user-service.sql
+│   ├── payment-service.sql
+│   └── settlement-service.sql
+├── redis/                       # Redis configuration
+└── rocketmq/                    # RocketMQ configuration
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: Spring Cloud Alibaba microservices architecture with separate frontend applications for different user types (customers, merchants, administrators). This aligns with payment platform domain boundaries and supports independent scaling of payment-critical services.
 
 ## Complexity Tracking
 

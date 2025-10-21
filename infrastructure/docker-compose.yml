@@ -1,0 +1,161 @@
+version: '3.8'
+
+services:
+  # MySQL 主数据库
+  mysql-payment-ref:
+    image: mysql:8.0
+    container_name: mysql-payment-ref
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: payment_ref
+      MYSQL_USER: payment_user
+      MYSQL_PASSWORD: payment_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_ref_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - pp-network
+
+  # MySQL 分片数据库
+  mysql-payment-0:
+    image: mysql:8.0
+    container_name: mysql-payment-0
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: payment_db_0
+      MYSQL_USER: payment_user
+      MYSQL_PASSWORD: payment_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_0_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - pp-network
+
+  mysql-payment-1:
+    image: mysql:8.0
+    container_name: mysql-payment-1
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: payment_db_1
+      MYSQL_USER: payment_user
+      MYSQL_PASSWORD: payment_pass
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_1_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - pp-network
+
+  # Redis 集群
+  redis-master:
+    image: redis:7-alpine
+    container_name: redis-master
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_master_data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf
+    networks:
+      - pp-network
+
+  redis-slave:
+    image: redis:7-alpine
+    container_name: redis-slave
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_slave_data:/data
+    command: redis-server --slaveof redis-master 6379
+    depends_on:
+      - redis-master
+    networks:
+      - pp-network
+
+  # RocketMQ NameServer
+  rocketmq-nameserver:
+    image: apache/rocketmq:5.1.0
+    container_name: rocketmq-nameserver
+    ports:
+      - "9876:9876"
+    environment:
+      JAVA_OPT_EXT: "-Xms512m -Xmx512m"
+    command: sh mqnamesrv
+    volumes:
+      - rocketmq_nameserver_logs:/home/rocketmq/logs
+    networks:
+      - pp-network
+
+  # RocketMQ Broker
+  rocketmq-broker:
+    image: apache/rocketmq:5.1.0
+    container_name: rocketmq-broker
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+    environment:
+      JAVA_OPT_EXT: "-Xms1g -Xmx1g"
+    command: sh mqbroker -n rocketmq-nameserver:9876 -c /home/rocketmq/rocketmq-5.1.0/conf/broker.conf
+    depends_on:
+      - rocketmq-nameserver
+    volumes:
+      - rocketmq_broker_logs:/home/rocketmq/logs
+      - rocketmq_broker_store:/home/rocketmq/store
+      - ./rocketmq/broker.conf:/home/rocketmq/rocketmq-5.1.0/conf/broker.conf
+    networks:
+      - pp-network
+
+  # RocketMQ Console
+  rocketmq-console:
+    image: styletang/rocketmq-console-ng
+    container_name: rocketmq-console
+    ports:
+      - "8180:8080"
+    environment:
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=rocketmq-nameserver:9876 -Dcom.rocketmq.sendMessageWithVIPChannel=false"
+    depends_on:
+      - rocketmq-nameserver
+    networks:
+      - pp-network
+
+  # Nacos Server
+  nacos-server:
+    image: nacos/nacos-server:v2.2.1
+    container_name: nacos-server
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    environment:
+      MODE: standalone
+      SPRING_DATASOURCE_PLATFORM: mysql
+      MYSQL_SERVICE_HOST: mysql-payment-ref
+      MYSQL_SERVICE_DB_NAME: nacos_config
+      MYSQL_SERVICE_USER: root
+      MYSQL_SERVICE_PASSWORD: root123456
+    depends_on:
+      - mysql-payment-ref
+    volumes:
+      - nacos_logs:/home/nacos/logs
+    networks:
+      - pp-network
+
+volumes:
+  mysql_ref_data:
+  mysql_0_data:
+  mysql_1_data:
+  redis_master_data:
+  redis_slave_data:
+  rocketmq_nameserver_logs:
+  rocketmq_broker_logs:
+  rocketmq_broker_store:
+  nacos_logs:
+
+networks:
+  pp-network:
+    driver: bridge
