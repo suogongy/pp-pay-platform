@@ -93,6 +93,127 @@ CREATE TABLE IF NOT EXISTS `payment_order` (
     CONSTRAINT `fk_payment_order_transaction` FOREIGN KEY (`transaction_id`) REFERENCES `payment_transaction` (`transaction_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='支付订单表';
 
+-- ==================== 订单管理相关表 ====================
+
+-- 订单聚合根表
+CREATE TABLE IF NOT EXISTS `order_main` (
+    `order_id` VARCHAR(64) PRIMARY KEY COMMENT '订单ID',
+    `merchant_id` BIGINT NOT NULL COMMENT '商户ID',
+    `merchant_order_id` VARCHAR(128) NOT NULL COMMENT '商户订单号',
+    `user_id` VARCHAR(64) COMMENT '用户ID',
+
+    -- 订单信息
+    `subject` VARCHAR(256) NOT NULL COMMENT '订单标题',
+    `description` TEXT COMMENT '订单描述',
+    `order_amount` DECIMAL(15,2) NOT NULL COMMENT '订单金额',
+    `currency` VARCHAR(3) NOT NULL DEFAULT 'CNY' COMMENT '货币类型',
+
+    -- 状态信息
+    `status` VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT '订单状态: PENDING, PAYING, PAID, PAYMENT_FAILED, CANCELLED, REFUNDING, REFUNDED, COMPLETED',
+    `payment_transaction_id` VARCHAR(64) COMMENT '支付交易ID',
+
+    -- 时间信息
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    `updated_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+    `expired_at` TIMESTAMP(3) COMMENT '过期时间',
+    `completed_at` TIMESTAMP(3) COMMENT '完成时间',
+    `cancelled_at` TIMESTAMP(3) COMMENT '取消时间',
+
+    -- 取消信息
+    `cancel_reason` VARCHAR(512) COMMENT '取消原因',
+
+    -- 扩展信息
+    `metadata` JSON COMMENT '扩展元数据',
+    `version` INT NOT NULL DEFAULT 1 COMMENT '版本号',
+
+    INDEX `idx_merchant_id` (`merchant_id`),
+    INDEX `idx_merchant_order_id` (`merchant_order_id`),
+    INDEX `idx_user_id` (`user_id`),
+    INDEX `idx_status` (`status`),
+    INDEX `idx_payment_transaction_id` (`payment_transaction_id`),
+    INDEX `idx_created_at` (`created_at`),
+    INDEX `idx_updated_at` (`updated_at`),
+    INDEX `idx_expired_at` (`expired_at`),
+    INDEX `idx_merchant_status_created` (`merchant_id`, `status`, `created_at`),
+    INDEX `idx_user_status_created` (`user_id`, `status`, `created_at`),
+    UNIQUE KEY `uk_merchant_order` (`merchant_id`, `merchant_order_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单聚合根表';
+
+-- 订单项实体表
+CREATE TABLE IF NOT EXISTS `order_item` (
+    `order_item_id` VARCHAR(64) PRIMARY KEY COMMENT '订单项ID',
+    `order_id` VARCHAR(64) NOT NULL COMMENT '订单ID',
+    `merchant_id` BIGINT NOT NULL COMMENT '商户ID',
+
+    -- 商品信息
+    `product_id` VARCHAR(128) NOT NULL COMMENT '商品ID',
+    `product_name` VARCHAR(256) NOT NULL COMMENT '商品名称',
+    `product_description` TEXT COMMENT '商品描述',
+    `product_image_url` VARCHAR(512) COMMENT '商品图片URL',
+    `product_category` VARCHAR(64) COMMENT '商品分类',
+    `product_specification` VARCHAR(256) COMMENT '商品规格',
+    `product_attributes` JSON COMMENT '商品属性',
+
+    -- 价格信息
+    `unit_price` DECIMAL(15,2) NOT NULL COMMENT '单价',
+    `quantity` INT NOT NULL COMMENT '数量',
+    `total_price` DECIMAL(15,2) NOT NULL COMMENT '总价',
+
+    -- 时间信息
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    `updated_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+
+    FOREIGN KEY (`order_id`) REFERENCES `order_main` (`order_id`) ON DELETE CASCADE,
+    INDEX `idx_order_id` (`order_id`),
+    INDEX `idx_merchant_id` (`merchant_id`),
+    INDEX `idx_product_id` (`product_id`),
+    INDEX `idx_product_category` (`product_category`),
+    INDEX `idx_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单项实体表';
+
+-- 订单支付实体表
+CREATE TABLE IF NOT EXISTS `order_payment` (
+    `order_payment_id` VARCHAR(64) PRIMARY KEY COMMENT '订单支付ID',
+    `order_id` VARCHAR(64) NOT NULL COMMENT '订单ID',
+    `merchant_id` BIGINT NOT NULL COMMENT '商户ID',
+    `payment_transaction_id` VARCHAR(64) NOT NULL COMMENT '支付交易ID',
+
+    -- 金额信息
+    `amount` DECIMAL(15,2) NOT NULL COMMENT '支付金额',
+    `currency` VARCHAR(3) NOT NULL DEFAULT 'CNY' COMMENT '货币类型',
+    `paid_amount` DECIMAL(15,2) DEFAULT 0.00 COMMENT '已支付金额',
+
+    -- 状态信息
+    `status` VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT '支付状态: PENDING, SUCCESS, FAILED, CANCELLED',
+    `failure_reason` VARCHAR(512) COMMENT '失败原因',
+
+    -- 时间信息
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    `updated_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+    `paid_at` TIMESTAMP(3) COMMENT '支付时间',
+    `failed_at` TIMESTAMP(3) COMMENT '失败时间',
+
+    FOREIGN KEY (`order_id`) REFERENCES `order_main` (`order_id`) ON DELETE CASCADE,
+    INDEX `idx_order_id` (`order_id`),
+    INDEX `idx_merchant_id` (`merchant_id`),
+    INDEX `idx_payment_transaction_id` (`payment_transaction_id`),
+    INDEX `idx_status` (`status`),
+    INDEX `idx_created_at` (`created_at`),
+    INDEX `idx_paid_at` (`paid_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单支付实体表';
+
+-- 订单快照表（用于事件溯源）
+CREATE TABLE IF NOT EXISTS `order_snapshot` (
+    `order_id` VARCHAR(64) NOT NULL COMMENT '订单ID',
+    `version` INT NOT NULL COMMENT '聚合版本',
+    `snapshot_data` JSON NOT NULL COMMENT '快照数据',
+    `created_at` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+
+    PRIMARY KEY (`order_id`, `version`),
+    INDEX `idx_order_id` (`order_id`),
+    INDEX `idx_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单快照表';
+
 -- 支付方式表
 CREATE TABLE IF NOT EXISTS `payment_method` (
     `method_id` VARCHAR(64) PRIMARY KEY COMMENT '支付方式ID',

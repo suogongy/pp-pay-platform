@@ -1,6 +1,148 @@
--- 支付平台参考数据库架构
+-- =====================================================
+-- PP Payment Platform - Reference Database Schema
+-- =====================================================
+-- 创建日期: 2025-10-21
+-- 描述: 用户、商户、支付渠道等参考数据表结构
 -- 数据库: payment_ref
--- 说明: 存储不参与分片的参考数据，如商户信息、支付渠道配置等
+
+-- 用户相关表
+-- =====================================================
+
+-- 用户表
+CREATE TABLE IF NOT EXISTS users (
+    user_id VARCHAR(64) PRIMARY KEY COMMENT '用户ID',
+    username VARCHAR(50) NOT NULL UNIQUE COMMENT '用户名',
+    email VARCHAR(100) NOT NULL UNIQUE COMMENT '邮箱',
+    phone VARCHAR(20) NOT NULL UNIQUE COMMENT '手机号',
+    real_name VARCHAR(50) NOT NULL COMMENT '真实姓名',
+    id_card VARCHAR(18) NOT NULL COMMENT '身份证号',
+    status ENUM('ACTIVE', 'INACTIVE', 'SUSPENDED', 'CLOSED') NOT NULL DEFAULT 'ACTIVE' COMMENT '用户状态',
+    verification_status ENUM('UNVERIFIED', 'PENDING', 'VERIFIED', 'FAILED') NOT NULL DEFAULT 'UNVERIFIED' COMMENT '认证状态',
+    locked BOOLEAN NOT NULL DEFAULT FALSE COMMENT '是否锁定',
+    lock_reason VARCHAR(200) COMMENT '锁定原因',
+    locked_at TIMESTAMP NULL COMMENT '锁定时间',
+    lock_expire_at TIMESTAMP NULL COMMENT '锁定到期时间',
+    last_login_at TIMESTAMP NULL COMMENT '最后登录时间',
+    last_login_ip VARCHAR(45) COMMENT '最后登录IP',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    version INT NOT NULL DEFAULT 1 COMMENT '版本号',
+
+    INDEX idx_username (username),
+    INDEX idx_email (email),
+    INDEX idx_phone (phone),
+    INDEX idx_status (status),
+    INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+-- 用户认证表
+CREATE TABLE IF NOT EXISTS user_authentications (
+    authentication_id VARCHAR(64) PRIMARY KEY COMMENT '认证ID',
+    user_id VARCHAR(64) NOT NULL COMMENT '用户ID',
+    password VARCHAR(255) NOT NULL COMMENT '密码（加密存储）',
+    password_salt VARCHAR(64) NOT NULL COMMENT '密码盐值',
+    password_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '密码最后更新时间',
+    login_failure_count INT NOT NULL DEFAULT 0 COMMENT '登录失败次数',
+    last_login_failure_at TIMESTAMP NULL COMMENT '最后登录失败时间',
+    account_locked_until TIMESTAMP NULL COMMENT '账户锁定结束时间',
+    force_password_change BOOLEAN NOT NULL DEFAULT FALSE COMMENT '是否需要强制修改密码',
+    two_factor_enabled BOOLEAN NOT NULL DEFAULT FALSE COMMENT '两步验证是否启用',
+    two_factor_secret VARCHAR(64) COMMENT '两步验证密钥',
+    recovery_codes TEXT COMMENT '备用恢复码',
+    last_login_at TIMESTAMP NULL COMMENT '最后登录时间',
+    last_login_ip VARCHAR(45) COMMENT '最后登录IP',
+    last_device_info VARCHAR(200) COMMENT '最后登录设备信息',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+
+    UNIQUE KEY uk_user_id (user_id),
+    INDEX idx_account_locked_until (account_locked_until)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户认证表';
+
+-- 用户安全表
+CREATE TABLE IF NOT EXISTS user_security (
+    security_id VARCHAR(64) PRIMARY KEY COMMENT '安全ID',
+    user_id VARCHAR(64) NOT NULL UNIQUE COMMENT '用户ID',
+    risk_level ENUM('LOW', 'MEDIUM', 'HIGH', 'CRITICAL') NOT NULL DEFAULT 'LOW' COMMENT '风险等级',
+    security_score INT NOT NULL DEFAULT 100 COMMENT '安全评分（0-100）',
+    biometric_enabled BOOLEAN NOT NULL DEFAULT FALSE COMMENT '是否启用了生物识别',
+    biometric_type VARCHAR(50) COMMENT '生物识别类型',
+    trusted_devices TEXT COMMENT '受信任的设备列表（JSON格式）',
+    security_logs TEXT COMMENT '安全日志列表（JSON格式）',
+    whitelist_ips TEXT COMMENT '登录白名单IP列表（JSON格式）',
+    abnormal_location_detection_enabled BOOLEAN NOT NULL DEFAULT TRUE COMMENT '异地登录检测是否启用',
+    abnormal_device_detection_enabled BOOLEAN NOT NULL DEFAULT TRUE COMMENT '异常设备检测是否启用',
+    last_security_check_at TIMESTAMP NULL COMMENT '最后安全检查时间',
+    last_risk_assessment_at TIMESTAMP NULL COMMENT '最后风险评估时间',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+
+    INDEX idx_user_id (user_id),
+    INDEX idx_risk_level (risk_level),
+    INDEX idx_security_score (security_score)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户安全表';
+
+-- 领域事件表
+CREATE TABLE IF NOT EXISTS domain_events (
+    event_id VARCHAR(64) PRIMARY KEY COMMENT '事件ID',
+    aggregate_id VARCHAR(64) NOT NULL COMMENT '聚合根ID',
+    aggregate_type VARCHAR(50) NOT NULL COMMENT '聚合根类型',
+    event_type VARCHAR(100) NOT NULL COMMENT '事件类型',
+    event_version INT NOT NULL DEFAULT 1 COMMENT '事件版本',
+    event_data TEXT NOT NULL COMMENT '事件数据（JSON格式）',
+    event_metadata TEXT COMMENT '事件元数据（JSON格式）',
+    causation_id VARCHAR(64) COMMENT '因果事件ID',
+    correlation_id VARCHAR(64) COMMENT '关联ID',
+    processed BOOLEAN NOT NULL DEFAULT FALSE COMMENT '是否已处理',
+    processed_at TIMESTAMP NULL COMMENT '处理时间',
+    processing_error TEXT COMMENT '处理错误信息',
+    retry_count INT NOT NULL DEFAULT 0 COMMENT '重试次数',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+
+    INDEX idx_aggregate_id (aggregate_id),
+    INDEX idx_event_type (event_type),
+    INDEX idx_created_at (created_at),
+    INDEX idx_processed (processed)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='领域事件表';
+
+-- 初始化用户相关数据
+-- =====================================================
+
+-- 插入系统管理员用户
+INSERT INTO users (
+    user_id, username, email, phone, real_name, id_card, status, verification_status,
+    locked, created_at, updated_at, version
+) VALUES (
+    'sys_admin_001', 'admin', 'admin@pp-pay.com', '13800000000', '系统管理员', '110101199001011230',
+    'ACTIVE', 'VERIFIED', FALSE, NOW(), NOW(), 1
+) ON DUPLICATE KEY UPDATE
+    username = VALUES(username),
+    email = VALUES(email),
+    phone = VALUES(phone);
+
+-- 插入系统管理员认证信息
+INSERT INTO user_authentications (
+    authentication_id, user_id, password, password_salt,
+    password_updated_at, force_password_change, two_factor_enabled,
+    created_at, updated_at
+) VALUES (
+    'auth_admin_001', 'sys_admin_001',
+    '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iKVjzieMwkOmANgNOgKQNNBDvAGK',
+    'admin_salt_001', NOW(), FALSE, FALSE, NOW(), NOW()
+) ON DUPLICATE KEY UPDATE
+    password = VALUES(password),
+    password_salt = VALUES(password_salt);
+
+-- 插入系统管理员安全配置
+INSERT INTO user_security (
+    security_id, user_id, risk_level, security_score,
+    abnormal_location_detection_enabled, abnormal_device_detection_enabled,
+    created_at, updated_at
+) VALUES (
+    'security_admin_001', 'sys_admin_001', 'LOW', 100, TRUE, TRUE, NOW(), NOW()
+) ON DUPLICATE KEY UPDATE
+    risk_level = VALUES(risk_level),
+    security_score = VALUES(security_score);
 
 -- 商户信息表
 CREATE TABLE IF NOT EXISTS `merchant` (

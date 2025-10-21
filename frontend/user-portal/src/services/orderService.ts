@@ -4,16 +4,16 @@
 
 import { apiClient } from './apiClient';
 import { ApiResponse } from '@/types';
-
-// 订单状态
-export type OrderStatus =
-  | 'CREATED'      // 已创建
-  | 'PENDING'      // 待支付
-  | 'PAID'         // 已支付
-  | 'CANCELLED'    // 已取消
-  | 'EXPIRED'      // 已过期
-  | 'REFUNDED'     // 已退款
-  | 'COMPLETED';   // 已完成
+import {
+  OrderDTO,
+  CreateOrderRequest,
+  CancelOrderRequest,
+  RefundRequest,
+  OrderQueryParams,
+  OrderStatus,
+  PageResponse,
+  OrderStatistics
+} from '@/types/order';
 
 // 订单信息
 export interface Order {
@@ -97,52 +97,129 @@ class OrderService {
   /**
    * 创建订单
    */
-  async createOrder(request: CreateOrderRequest): Promise<ApiResponse<Order>> {
-    return apiClient.post('/orders', request);
+  async createOrder(request: CreateOrderRequest): Promise<ApiResponse<OrderDTO>> {
+    return apiClient.post('/api/v1/orders', request);
   }
 
   /**
    * 获取订单详情
    */
-  async getOrder(orderId: string): Promise<ApiResponse<Order>> {
-    return apiClient.get(`/orders/${orderId}`);
+  async getOrder(orderId: string): Promise<ApiResponse<OrderDTO>> {
+    return apiClient.get(`/api/v1/orders/${orderId}`);
   }
 
   /**
    * 根据商户订单ID查询订单
    */
-  async getOrderByMerchantOrder(merchantId: number, merchantOrderId: string): Promise<ApiResponse<Order>> {
-    return apiClient.get(`/orders/merchant/${merchantId}/order/${merchantOrderId}`);
+  async getOrderByMerchantOrderId(merchantId: number, merchantOrderId: string): Promise<ApiResponse<OrderDTO>> {
+    return apiClient.get(`/api/v1/orders/merchant/${merchantId}/order/${merchantOrderId}`);
   }
 
   /**
-   * 查询订单列表
+   * 查询商户订单列表
    */
-  async queryOrders(query: OrderQuery): Promise<ApiResponse<{ orders: Order[]; total: number }>> {
+  async getOrdersByMerchantId(
+    merchantId: number,
+    page: number = 0,
+    size: number = 20,
+    status?: OrderStatus
+  ): Promise<ApiResponse<PageResponse<OrderDTO>>> {
     const params = new URLSearchParams();
+    params.append('page', page.toString());
+    params.append('size', size.toString());
+    if (status) {
+      params.append('status', status);
+    }
 
-    if (query.customerId) params.append('customerId', query.customerId);
-    if (query.merchantId) params.append('merchantId', query.merchantId.toString());
-    if (query.merchantOrderId) params.append('merchantOrderId', query.merchantOrderId);
-    if (query.status) params.append('status', query.status);
-    if (query.paymentStatus) params.append('paymentStatus', query.paymentStatus);
-    if (query.startDate) params.append('startDate', query.startDate);
-    if (query.endDate) params.append('endDate', query.endDate);
-    if (query.minAmount) params.append('minAmount', query.minAmount.toString());
-    if (query.maxAmount) params.append('maxAmount', query.maxAmount.toString());
-    if (query.page) params.append('page', query.page.toString());
-    if (query.size) params.append('size', query.size.toString());
-    if (query.sortBy) params.append('sortBy', query.sortBy);
-    if (query.sortOrder) params.append('sortOrder', query.sortOrder);
+    return apiClient.get(`/api/v1/orders/merchant/${merchantId}?${params.toString()}`);
+  }
 
-    return apiClient.get(`/orders?${params.toString()}`);
+  /**
+   * 查询用户订单列表
+   */
+  async getOrdersByUserId(
+    userId: string,
+    page: number = 0,
+    size: number = 20,
+    status?: OrderStatus
+  ): Promise<ApiResponse<PageResponse<OrderDTO>>> {
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+    params.append('size', size.toString());
+    if (status) {
+      params.append('status', status);
+    }
+
+    return apiClient.get(`/api/v1/orders/user/${userId}?${params.toString()}`);
+  }
+
+  /**
+   * 查询时间范围内的订单
+   */
+  async getOrdersByTimeRange(
+    startTime: string,
+    endTime: string,
+    page: number = 0,
+    size: number = 20
+  ): Promise<ApiResponse<PageResponse<OrderDTO>>> {
+    const params = new URLSearchParams();
+    params.append('startTime', startTime);
+    params.append('endTime', endTime);
+    params.append('page', page.toString());
+    params.append('size', size.toString());
+
+    return apiClient.get(`/api/v1/orders/time-range?${params.toString()}`);
   }
 
   /**
    * 取消订单
    */
-  async cancelOrder(orderId: string, reason: string): Promise<ApiResponse<boolean>> {
-    return apiClient.post(`/orders/${orderId}/cancel`, { reason });
+  async cancelOrder(orderId: string, cancelReason: string): Promise<ApiResponse<OrderDTO>> {
+    const request: CancelOrderRequest = { cancelReason };
+    return apiClient.post(`/api/v1/orders/${orderId}/cancel`, request);
+  }
+
+  /**
+   * 申请退款
+   */
+  async requestRefund(
+    orderId: string,
+    refundId: string,
+    refundAmount: number,
+    refundReason: string
+  ): Promise<ApiResponse<OrderDTO>> {
+    const request: RefundRequest = {
+      refundId,
+      refundAmount,
+      refundReason
+    };
+    return apiClient.post(`/api/v1/orders/${orderId}/refund`, request);
+  }
+
+  /**
+   * 获取订单统计信息
+   */
+  async getOrderStatistics(
+    merchantId?: number,
+    userId?: string,
+    startTime?: string,
+    endTime?: string
+  ): Promise<ApiResponse<OrderStatistics>> {
+    const params = new URLSearchParams();
+    if (merchantId) params.append('merchantId', merchantId.toString());
+    if (userId) params.append('userId', userId);
+    if (startTime) params.append('startTime', startTime);
+    if (endTime) params.append('endTime', endTime);
+
+    const queryString = params.toString();
+    return apiClient.get(`/api/v1/orders/statistics${queryString ? '?' + queryString : ''}`);
+  }
+
+  /**
+   * 同步订单状态
+   */
+  async syncOrderStatus(orderId: string): Promise<ApiResponse<string>> {
+    return apiClient.post(`/api/v1/orders/${orderId}/sync`);
   }
 
   /**

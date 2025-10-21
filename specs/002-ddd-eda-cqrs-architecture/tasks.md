@@ -61,177 +61,290 @@ Payment Platform Foundational Tasks:
 
 ---
 
-## Phase 3: User Story 1 - 平台运营管理员管理商户 (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - 用户注册和身份认证 (Priority: P1) 🎯 MVP
 
-**Goal**: 实现商户管理功能，包括商户注册、审核、信息管理和API密钥生成
+**Goal**: 实现用户注册、身份认证和安全设置功能
 
-**Independent Test**: 创建测试商户，验证管理员能够审核申请、管理商户信息，验证API密钥生成功能
+**Independent Test**: 创建测试用户账户，验证注册流程、身份验证机制和安全设置功能
 
 ### Implementation for User Story 1
 
-- [X] T020 [P] [US1] Create Merchant aggregate root in pp-merchant-service/src/main/java/com/pp/merchant/domain/Merchant.java
-- [X] T021 [P] [US1] Create MerchantApplication entity in pp-merchant-service/src/main/java/com/pp/merchant/domain/MerchantApplication.java
-- [X] T022 [P] [US1] Create ApiKey entity in pp-merchant-service/src/main/java/com/pp/merchant/domain/ApiKey.java
-- [X] T023 [P] [US1] Create Merchant repository interface in pp-merchant-service/src/main/java/com/pp/merchant/repository/MerchantRepository.java
-- [X] T024 [P] [US1] Create MerchantApplication repository in pp-merchant-service/src/main/java/com/pp/merchant/repository/MerchantApplicationRepository.java
-- [X] T025 [P] [US1] Implement MerchantService in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantService.java
-- [X] T026 [P] [US1] Implement MerchantApplicationService in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantApplicationService.java
-- [X] T027 [US1] Create merchant domain events (MerchantRegistered, MerchantActivated, MerchantSuspended) in pp-common/pp-common-events/src/main/java/com/pp/common/events/merchant/
-- [X] T028 [P] [US1] Implement merchant event handlers in pp-merchant-service/src/main/java/com/pp/merchant/handler/
-- [X] T029 [P] [US1] Create merchant DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/merchant/
-- [X] T030 [P] [US1] Implement merchant Dubbo service interface in pp-merchant-service/src/main/java/com/pp/merchant/api/MerchantDubboService.java
-- [X] T031 [P] [US1] Create merchant management REST controller in pp-admin-service/src/main/java/com/pp/admin/controller/MerchantController.java
-- [X] T032 [P] [US1] Implement merchant review workflow in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantReviewService.java
-- [X] T033 [P] [US1] Create API key generation and management service in pp-merchant-service/src/main/java/com/pp/merchant/service/ApiKeyService.java
-- [X] T034 [P] [US1] Implement merchant audit logging in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantAuditService.java
-- [X] T035 [P] [US1] Create merchant database schema in infrastructure/sql/01_reference_tables.sql
-- [X] T036 [P] [US1] Create merchant admin UI components in frontend/admin-console/src/components/merchant/
-- [X] T037 [P] [US1] Implement merchant management pages in frontend/admin-console/src/pages/merchant/
-- [X] T038 [P] [US1] Add merchant form validation and TypeScript types in frontend/admin-console/src/types/merchant.ts
-- [X] T039 [US1] Integrate merchant UI with backend APIs in frontend/admin-console/src/services/merchantService.ts
+- [X] T020 [P] [US1] Create User aggregate root in pp-user-service/src/main/java/com/pp/user/domain/User.java
+- [X] T021 [P] [US1] Create UserAuthentication entity in pp-user-service/src/main/java/com/pp/user/domain/UserAuthentication.java
+- [X] T022 [P] [US1] Create UserSecurity entity in pp-user-service/src/main/java/com/pp/user/domain/UserSecurity.java
+- [X] T023 [P] [US1] Create User repository interface in pp-user-service/src/main/java/com/pp/user/domain/repository/UserRepository.java
+- [X] T024 [P] [US1] Create UserAuthentication repository in pp-user-service/src/main/java/com/pp/user/domain/repository/UserAuthenticationRepository.java
+- [X] T025 [P] [US1] Implement UserDomainService in pp-user-service/src/main/java/com/pp/user/domain/service/UserDomainService.java
+- [X] T026 [P] [US1] Implement UserService in pp-user-service/src/main/java/com/pp/user/application/UserService.java
+- [X] T027 [US1] Create user domain events (UserRegistered, UserAuthenticated, UserSecurityUpdated) in pp-user-service/src/main/java/com/pp/user/domain/
+- [X] T028 [P] [US1] Implement user event handlers in pp-user-service/src/main/java/com/pp/user/infrastructure/event/UserEventHandler.java
+- [X] T029 [P] [US1] Create user DTOs in pp-user-service/src/main/java/com/pp/user/application/dto/ and command/ packages
+- [X] T030 [P] [US1] Implement user REST API controller in pp-user-service/src/main/java/com/pp/user/interfaces/UserController.java
+- [X] T031 [P] [US1] Create user database entities in pp-user-service/src/main/java/com/pp/user/infrastructure/persistence/
+- [X] T032 [P] [US1] Implement JPA repositories in pp-user-service/src/main/java/com/pp/user/infrastructure/persistence/
+- [X] T033 [P] [US1] Create user domain event storage entity in pp-user-service/src/main/java/com/pp/user/infrastructure/persistence/DomainEventEntity.java
+- [X] T034 [P] [US1] Create user registration and authentication REST controller in pp-gateway/src/main/java/com/pp/gateway/controller/AuthController.java
+- [X] T035 [P] [US1] Implement password encryption and security in pp-user-service/src/main/java/com/pp/user/domain/service/PasswordService.java
+- [X] T036 [P] [US1] Create JWT token management service in pp-user-service/src/main/java/com/pp/user/domain/service/TokenService.java
+- [X] T037 [P] [US1] Implement user audit logging in pp-user-service/src/main/java/com/pp/user/domain/service/UserAuditService.java
+- [X] T038 [P] [US1] Create user database schema in infrastructure/sql/01_reference_tables.sql
+- [X] T039 [P] [US1] Create user registration and login UI components in frontend/user-portal/src/components/auth/
+- [X] T040 [P] [US1] Implement user authentication pages in frontend/user-portal/src/pages/auth/
+- [X] T041 [P] [US1] Add user form validation and TypeScript types in frontend/user-portal/src/types/user.ts
+- [X] T042 [US1] Integrate user UI with backend APIs in frontend/user-portal/src/services/userService.ts
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
 ---
 
-## Phase 4: User Story 2 - 商户发起支付交易 (Priority: P1)
+## Phase 4: User Story 2 - 平台运营管理员管理商户 (Priority: P1)
 
-**Goal**: 实现支付交易核心功能，包括支付创建、状态查询、退款处理
+**Goal**: 实现商户管理功能，包括商户注册、审核、信息管理和API密钥生成
 
-**Independent Test**: 通过API发起支付请求，验证支付状态跟踪，测试退款流程
+**Independent Test**: 创建测试商户，验证管理员能够审核申请、管理商户信息，验证API密钥生成功能
 
 ### Implementation for User Story 2
 
-- [X] T040 [P] [US2] Create PaymentTransaction aggregate root in pp-payment-service/src/main/java/com/pp/payment/domain/PaymentTransaction.java
-- [X] T041 [P] [US2] Create PaymentOrder entity in pp-payment-service/src/main/java/com/pp/payment/domain/PaymentOrder.java
-- [X] T042 [P] [US2] Create PaymentMethod entity in pp-payment-service/src/main/java/com/pp/payment/domain/PaymentMethod.java
-- [X] T043 [P] [US2] Create PaymentRefund entity in pp-payment-service/src/main/java/com/pp/payment/domain/PaymentRefund.java
-- [X] T044 [P] [US2] Implement PaymentCommandService in pp-payment-service/src/main/java/com/pp/payment/service/PaymentCommandService.java
-- [X] T045 [P] [US2] Implement PaymentQueryService in pp-payment-service/src/main/java/com/pp/payment/service/PaymentQueryService.java
-- [X] T046 [US2] Create payment domain events (PaymentCreated, PaymentCompleted, PaymentFailed, RefundRequested, RefundCompleted) in pp-common/pp-common-events/src/main/java/com/pp/common/events/payment/
-- [X] T047 [P] [US2] Implement CQRS command handlers in pp-payment-service/src/main/java/com/pp/payment/command/
-- [X] T048 [P] [US2] Implement CQRS query handlers and read models in pp-payment-service/src/main/java/com/pp/payment/query/
-- [X] T049 [P] [US2] Create payment repository interfaces in pp-payment-service/src/main/java/com/pp/payment/repository/
-- [X] T050 [P] [US2] Implement payment routing service in pp-payment-service/src/main/java/com/pp/payment/service/PaymentRoutingService.java
-- [X] T051 [P] [US2] Create payment DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/payment/
-- [X] T052 [P] [US2] Implement payment Dubbo service interface in pp-payment-service/src/main/java/com/pp/payment/api/PaymentDubboService.java
-- [X] T053 [P] [US2] Create payment REST controller in pp-gateway/src/main/java/com/pp/gateway/controller/PaymentController.java
-- [X] T054 [P] [US2] Implement payment API security and signature validation in pp-gateway/src/main/java/com/pp/gateway/security/PaymentSecurityFilter.java
-- [X] T055 [P] [US2] Create payment database schema with sharding in infrastructure/sql/02_sharded_tables.sql
-- [X] T056 [P] [US2] Implement payment event sourcing and snapshot in pp-payment-service/src/main/java/com/pp/payment/eventsourcing/
-- [X] T057 [P] [US2] Create payment UI components in frontend/user-portal/src/components/payment/
-- [X] T058 [P] [US2] Implement payment pages in frontend/user-portal/src/pages/payment/
-- [X] T059 [P] [US2] Add payment TypeScript types in frontend/user-portal/src/types/payment.ts
-- [X] T060 [US2] Integrate payment UI with backend APIs in frontend/user-portal/src/services/paymentService.ts
+- [X] T040 [P] [US2] Create Merchant aggregate root in pp-merchant-service/src/main/java/com/pp/merchant/domain/Merchant.java
+- [X] T041 [P] [US2] Create MerchantApplication entity in pp-merchant-service/src/main/java/com/pp/merchant/domain/MerchantApplication.java
+- [X] T042 [P] [US2] Create ApiKey entity in pp-merchant-service/src/main/java/com/pp/merchant/domain/ApiKey.java
+- [X] T043 [P] [US2] Create Merchant repository interface in pp-merchant-service/src/main/java/com/pp/merchant/repository/MerchantRepository.java
+- [X] T044 [P] [US2] Create MerchantApplication repository in pp-merchant-service/src/main/java/com/pp/merchant/repository/MerchantApplicationRepository.java
+- [X] T045 [P] [US2] Implement MerchantService in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantService.java
+- [X] T046 [P] [US2] Implement MerchantApplicationService in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantApplicationService.java
+- [X] T047 [US2] Create merchant domain events (MerchantRegistered, MerchantActivated, MerchantSuspended) in pp-common/pp-common-events/src/main/java/com/pp/common/events/merchant/
+- [X] T048 [P] [US2] Implement merchant event handlers in pp-merchant-service/src/main/java/com/pp/merchant/handler/
+- [X] T049 [P] [US2] Create merchant DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/merchant/
+- [X] T050 [P] [US2] Implement merchant Dubbo service interface in pp-merchant-service/src/main/java/com/pp/merchant/api/MerchantDubboService.java
+- [X] T051 [P] [US2] Create merchant management REST controller in pp-admin-service/src/main/java/com/pp/admin/controller/MerchantController.java
+- [X] T052 [P] [US2] Implement merchant review workflow in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantReviewService.java
+- [X] T053 [P] [US2] Create API key generation and management service in pp-merchant-service/src/main/java/com/pp/merchant/service/ApiKeyService.java
+- [X] T054 [P] [US2] Implement merchant audit logging in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantAuditService.java
+- [X] T055 [P] [US2] Create merchant database schema in infrastructure/sql/01_reference_tables.sql
+- [X] T056 [P] [US2] Create merchant admin UI components in frontend/admin-console/src/components/merchant/
+- [X] T057 [P] [US2] Implement merchant management pages in frontend/admin-console/src/pages/merchant/
+- [X] T058 [P] [US2] Add merchant form validation and TypeScript types in frontend/admin-console/src/types/merchant.ts
+- [X] T059 [US2] Integrate merchant UI with backend APIs in frontend/admin-console/src/services/merchantService.ts
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
 ---
 
-## Phase 5: User Story 3 - 支付系统处理异步通知 (Priority: P1)
+## Phase 5: User Story 3 - 用户管理订单和支付 (Priority: P1)
+
+**Goal**: 实现用户订单查询、支付历史和退款进度管理功能
+
+**Independent Test**: 创建模拟订单，验证订单查询、状态跟踪和支付历史查看功能
+
+### Implementation for User Story 3
+
+- [ ] T060 [P] [US3] Create Order aggregate root in pp-order-service/src/main/java/com/pp/order/domain/Order.java
+- [ ] T061 [P] [US3] Create OrderItem entity in pp-order-service/src/main/java/com/pp/order/domain/OrderItem.java
+- [ ] T062 [P] [US3] Create OrderPayment entity in pp-order-service/src/main/java/com/pp/order/domain/OrderPayment.java
+- [ ] T063 [P] [US3] Create Order repository interface in pp-order-service/src/main/java/com/pp/order/repository/OrderRepository.java
+- [ ] T064 [P] [US3] Implement OrderService in pp-order-service/src/main/java/com/pp/order/service/OrderService.java
+- [ ] T065 [P] [US3] Implement OrderQueryService in pp-order-service/src/main/java/com/pp/order/service/OrderQueryService.java
+- [X] T066 [US3] Create order domain events (OrderCreated, OrderPaid, OrderCancelled, RefundProcessed) in pp-common/pp-common-events/src/main/java/com/pp/common/events/order/
+- [X] T067 [P] [US3] Implement order event handlers in pp-order-service/src/main/java/com/pp/order/handler/
+- [X] T068 [P] [US3] Create order DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/order/
+- [X] T069 [P] [US3] Implement order Dubbo service interface in pp-order-service/src/main/java/com/pp/order/api/OrderDubboService.java
+- [ ] T070 [P] [US3] Create order management REST controller in pp-gateway/src/main/java/com/pp/gateway/controller/OrderController.java
+- [ ] T071 [P] [US3] Implement order status synchronization with payment service in pp-order-service/src/main/java/com/pp/order/integration/
+- [ ] T072 [P] [US3] Create order database schema in infrastructure/sql/02_sharded_tables.sql
+- [ ] T073 [P] [US3] Create order tracking UI components in frontend/user-portal/src/components/orders/
+- [ ] T074 [P] [US3] Implement order history and status pages in frontend/user-portal/src/pages/orders/
+- [ ] T075 [P] [US3] Add order form validation and TypeScript types in frontend/user-portal/src/types/order.ts
+- [ ] T076 [US3] Integrate order UI with backend APIs in frontend/user-portal/src/services/orderService.ts
+
+**Checkpoint**: At this point, User Stories 1, 2 AND 3 should all work independently
+
+---
+
+## Phase 6: User Story 4 - 商户发起支付交易 (Priority: P1)
+
+**Goal**: 实现支付交易核心功能，包括支付创建、状态查询、退款处理
+
+**Independent Test**: 通过API发起支付请求，验证支付状态跟踪，测试退款流程
+
+### Implementation for User Story 4
+
+- [X] T077 [P] [US4] Create PaymentTransaction aggregate root in pp-payment-service/src/main/java/com/pp/payment/domain/PaymentTransaction.java
+- [X] T078 [P] [US4] Create PaymentOrder entity in pp-payment-service/src/main/java/com/pp/payment/domain/PaymentOrder.java
+- [X] T079 [P] [US4] Create PaymentMethod entity in pp-payment-service/src/main/java/com/pp/payment/domain/PaymentMethod.java
+- [X] T080 [P] [US4] Create PaymentRefund entity in pp-payment-service/src/main/java/com/pp/payment/domain/PaymentRefund.java
+- [X] T081 [P] [US4] Implement PaymentCommandService in pp-payment-service/src/main/java/com/pp/payment/service/PaymentCommandService.java
+- [X] T082 [P] [US4] Implement PaymentQueryService in pp-payment-service/src/main/java/com/pp/payment/service/PaymentQueryService.java
+- [X] T083 [US4] Create payment domain events (PaymentCreated, PaymentCompleted, PaymentFailed, RefundRequested, RefundCompleted) in pp-common/pp-common-events/src/main/java/com/pp/common/events/payment/
+- [X] T084 [P] [US4] Implement CQRS command handlers in pp-payment-service/src/main/java/com/pp/payment/command/
+- [X] T085 [P] [US4] Implement CQRS query handlers and read models in pp-payment-service/src/main/java/com/pp/payment/query/
+- [X] T086 [P] [US4] Create payment repository interfaces in pp-payment-service/src/main/java/com/pp/payment/repository/
+- [X] T087 [P] [US4] Implement payment routing service in pp-payment-service/src/main/java/com/pp/payment/service/PaymentRoutingService.java
+- [X] T088 [P] [US4] Create payment DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/payment/
+- [X] T089 [P] [US4] Implement payment Dubbo service interface in pp-payment-service/src/main/java/com/pp/payment/api/PaymentDubboService.java
+- [X] T090 [P] [US4] Create payment REST controller in pp-gateway/src/main/java/com/pp/gateway/controller/PaymentController.java
+- [X] T091 [P] [US4] Implement payment API security and signature validation in pp-gateway/src/main/java/com/pp/gateway/security/PaymentSecurityFilter.java
+- [X] T092 [P] [US4] Create payment database schema with sharding in infrastructure/sql/02_sharded_tables.sql
+- [X] T093 [P] [US4] Implement payment event sourcing and snapshot in pp-payment-service/src/main/java/com/pp/payment/eventsourcing/
+- [X] T094 [P] [US4] Create payment UI components in frontend/user-portal/src/components/payment/
+- [X] T095 [P] [US4] Implement payment pages in frontend/user-portal/src/pages/payment/
+- [X] T096 [P] [US4] Add payment TypeScript types in frontend/user-portal/src/types/payment.ts
+- [X] T097 [US4] Integrate payment UI with backend APIs in frontend/user-portal/src/services/paymentService.ts
+
+---
+
+## Phase 7: User Story 5 - 商户管理订单和业务数据 (Priority: P2)
+
+**Goal**: 实现商户订单管理、数据分析和报表导出功能
+
+**Independent Test**: 创建测试订单数据，验证订单查询、统计分析和报表导出功能
+
+### Implementation for User Story 5
+
+- [ ] T098 [P] [US5] Create merchant analytics service in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantAnalyticsService.java
+- [ ] T099 [P] [US5] Implement order query and filtering API in pp-merchant-service/src/main/java/com/pp/merchant/service/MerchantOrderQueryService.java
+- [ ] T100 [US5] Add business analytics and reporting logic in pp-merchant-service/src/main/java/com/pp/merchant/service/
+- [ ] T101 [US5] Implement data export functionality (Excel/PDF) in pp-merchant-service/src/main/java/com/pp/merchant/service/
+- [ ] T102 [P] [US5] Create merchant dashboard UI components in frontend/merchant-dashboard/src/components/analytics/
+- [ ] T103 [P] [US5] Implement analytics and reporting UI pages in frontend/merchant-dashboard/src/pages/analytics/
+- [ ] T104 [P] [US5] Add data visualization and chart components in frontend/merchant-dashboard/src/components/charts/
+- [ ] T105 [P] [US5] Add analytics TypeScript types in frontend/merchant-dashboard/src/types/analytics.ts
+- [ ] T106 [US5] Integrate analytics UI with backend APIs in frontend/merchant-dashboard/src/services/analyticsService.ts
+
+**Checkpoint**: Merchant business intelligence features should be functional
+
+---
+
+## Phase 8: User Story 6 - 支付系统处理异步通知 (Priority: P1)
 
 **Goal**: 实现异步通知处理机制，包括通知接收、状态更新和重试机制
 
 **Independent Test**: 模拟支付渠道异步通知，验证状态同步和重试机制
 
-### Implementation for User Story 3
+### Implementation for User Story 6
 
-- [X] T061 [P] [US3] Create Notification aggregate root in pp-notification-service/src/main/java/com/pp/notification/domain/Notification.java
-- [X] T062 [P] [US3] Create DeliveryRecord entity in pp-notification-service/src/main/java/com/pp/notification/domain/DeliveryRecord.java
-- [X] T063 [P] [US3] Create NotificationTemplate entity in pp-notification-service/src/main/java/com/pp/notification/domain/NotificationTemplate.java
-- [X] T064 [P] [US3] Implement NotificationService in pp-notification-service/src/main/java/com/pp/notification/service/NotificationService.java
-- [X] T065 [P] [US3] Implement NotificationDeliveryService with retry mechanism in pp-notification-service/src/main/java/com/pp/notification/service/NotificationDeliveryService.java
-- [X] T066 [US3] Create notification domain events (NotificationSent, NotificationDelivered) in pp-common/pp-common-events/src/main/java/com/pp/common/events/notification/
-- [X] T067 [P] [US3] Implement channel notification handler in pp-payment-service/src/main/java/com/pp/payment/handler/ChannelNotificationHandler.java
-- [X] T068 [P] [US3] Implement merchant webhook service in pp-notification-service/src/main/java/com/pp/notification/service/WebhookService.java
-- [X] T069 [P] [US3] Create notification DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/notification/
-- [X] T070 [P] [US3] Implement notification Dubbo service interface in pp-notification-service/src/main/java/com/pp/notification/api/NotificationDubboService.java
-- [X] T071 [P] [US3] Create webhook callback controller in pp-gateway/src/main/java/com/pp/gateway/controller/WebhookController.java
-- [X] T072 [P] [US3] Implement notification retry and dead letter queue processing in pp-notification-service/src/main/java/com/pp/notification/service/RetryService.java
-- [X] T073 [P] [US3] Create notification database schema in infrastructure/sql/02_sharded_tables.sql
-- [X] T074 [P] [US3] Configure RocketMQ topics and queues for notification processing in infrastructure/rocketmq/
-- [X] T075 [US3] Integrate notification handlers with payment status updates in pp-payment-service/src/main/java/com/pp/payment/integration/
+- [X] T107 [P] [US6] Create Notification aggregate root in pp-notification-service/src/main/java/com/pp/notification/domain/Notification.java
+- [X] T108 [P] [US6] Create DeliveryRecord entity in pp-notification-service/src/main/java/com/pp/notification/domain/DeliveryRecord.java
+- [X] T109 [P] [US6] Create NotificationTemplate entity in pp-notification-service/src/main/java/com/pp/notification/domain/NotificationTemplate.java
+- [X] T110 [P] [US6] Implement NotificationService in pp-notification-service/src/main/java/com/pp/notification/service/NotificationService.java
+- [X] T111 [P] [US6] Implement NotificationDeliveryService with retry mechanism in pp-notification-service/src/main/java/com/pp/notification/service/NotificationDeliveryService.java
+- [X] T112 [US6] Create notification domain events (NotificationSent, NotificationDelivered) in pp-common/pp-common-events/src/main/java/com/pp/common/events/notification/
+- [X] T113 [P] [US6] Implement channel notification handler in pp-payment-service/src/main/java/com/pp/payment/handler/ChannelNotificationHandler.java
+- [X] T114 [P] [US6] Implement merchant webhook service in pp-notification-service/src/main/java/com/pp/notification/service/WebhookService.java
+- [X] T115 [P] [US6] Create notification DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/notification/
+- [X] T116 [P] [US6] Implement notification Dubbo service interface in pp-notification-service/src/main/java/com/pp/notification/api/NotificationDubboService.java
+- [X] T117 [P] [US6] Create webhook callback controller in pp-gateway/src/main/java/com/pp/gateway/controller/WebhookController.java
+- [X] T118 [P] [US6] Implement notification retry and dead letter queue processing in pp-notification-service/src/main/java/com/pp/notification/service/RetryService.java
+- [X] T119 [P] [US6] Create notification database schema in infrastructure/sql/02_sharded_tables.sql
+- [X] T120 [P] [US6] Configure RocketMQ topics and queues for notification processing in infrastructure/rocketmq/
+- [X] T121 [US6] Integrate notification handlers with payment status updates in pp-payment-service/src/main/java/com/pp/payment/integration/
 
 **Checkpoint**: All P1 user stories should now be independently functional
 
 ---
 
-## Phase 6: User Story 4 - 系统执行每日对账 (Priority: P2)
+## Phase 9: User Story 7 - 系统执行每日对账 (Priority: P2)
 
 **Goal**: 实现每日对账功能，包括对账文件生成、差异检测和结算处理
 
 **Independent Test**: 生成测试交易数据，验证对账算法和差异检测，测试结算单生成
 
-### Implementation for User Story 4
+### Implementation for User Story 7
 
-- [ ] T076 [P] [US4] Create SettlementBatch aggregate root in pp-settlement-service/src/main/java/com/pp/settlement/domain/SettlementBatch.java
-- [ ] T077 [P] [US4] Create ReconciliationReport entity in pp-settlement-service/src/main/java/com/pp/settlement/domain/ReconciliationReport.java
-- [ ] T078 [P] [US4] Create ReconciliationDiscrepancy entity in pp-settlement-service/src/main/java/com/pp/settlement/domain/ReconciliationDiscrepancy.java
-- [ ] T079 [P] [US4] Create MerchantAccount entity in pp-settlement-service/src/main/java/com/pp/settlement/domain/MerchantAccount.java
-- [ ] T080 [P] [US4] Implement SettlementService in pp-settlement-service/src/main/java/com/pp/settlement/service/SettlementService.java
-- [ ] T081 [P] [US4] Implement ReconciliationService in pp-settlement-service/src/main/java/com/pp/settlement/service/ReconciliationService.java
-- [ ] T082 [US4] Create settlement domain events (SettlementGenerated, ReconciliationCompleted) in pp-common/pp-common-events/src/main/java/com/pp/common/events/settlement/
-- [ ] T083 [P] [US4] Implement daily settlement job in pp-settlement-service/src/main/java/com/pp/settlement/job/DailySettlementJob.java
-- [ ] T084 [P] [US4] Implement reconciliation file processor in pp-settlement-service/src/main/java/com/pp/settlement/service/ReconciliationFileProcessor.java
-- [ ] T085 [P] [US4] Create settlement repository interfaces in pp-settlement-service/src/main/java/com/pp/settlement/repository/
-- [ ] T086 [P] [US4] Create settlement DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/settlement/
-- [ ] T087 [P] [US4] Implement settlement Dubbo service interface in pp-settlement-service/src/main/java/com/pp/settlement/api/SettlementDubboService.java
-- [ ] T088 [P] [US4] Create settlement management REST controller in pp-admin-service/src/main/java/com/pp/admin/controller/SettlementController.java
-- [ ] T089 [P] [US4] Create settlement database schema in infrastructure/sql/02_sharded_tables.sql
-- [ ] T090 [P] [US4] Configure scheduled jobs for daily reconciliation in pp-settlement-service/src/main/resources/
-- [ ] T091 [P] [US4] Create settlement admin UI components in frontend/admin-console/src/components/settlement/
-- [ ] T092 [P] [US4] Implement settlement management pages in frontend/admin-console/src/pages/settlement/
+- [ ] T122 [P] [US7] Create SettlementBatch aggregate root in pp-settlement-service/src/main/java/com/pp/settlement/domain/SettlementBatch.java
+- [ ] T123 [P] [US7] Create ReconciliationReport entity in pp-settlement-service/src/main/java/com/pp/settlement/domain/ReconciliationReport.java
+- [ ] T124 [P] [US7] Create ReconciliationDiscrepancy entity in pp-settlement-service/src/main/java/com/pp/settlement/domain/ReconciliationDiscrepancy.java
+- [ ] T125 [P] [US7] Create MerchantAccount entity in pp-settlement-service/src/main/java/com/pp/settlement/domain/MerchantAccount.java
+- [ ] T126 [P] [US7] Implement SettlementService in pp-settlement-service/src/main/java/com/pp/settlement/service/SettlementService.java
+- [ ] T127 [P] [US7] Implement ReconciliationService in pp-settlement-service/src/main/java/com/pp/settlement/service/ReconciliationService.java
+- [ ] T128 [US7] Create settlement domain events (SettlementGenerated, ReconciliationCompleted) in pp-common/pp-common-events/src/main/java/com/pp/common/events/settlement/
+- [ ] T129 [P] [US7] Implement daily settlement job in pp-settlement-service/src/main/java/com/pp/settlement/job/DailySettlementJob.java
+- [ ] T130 [P] [US7] Implement reconciliation file processor in pp-settlement-service/src/main/java/com/pp/settlement/service/ReconciliationFileProcessor.java
+- [ ] T131 [P] [US7] Create settlement repository interfaces in pp-settlement-service/src/main/java/com/pp/settlement/repository/
+- [ ] T132 [P] [US7] Create settlement DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/settlement/
+- [ ] T133 [P] [US7] Implement settlement Dubbo service interface in pp-settlement-service/src/main/java/com/pp/settlement/api/SettlementDubboService.java
+- [ ] T134 [P] [US7] Create settlement management REST controller in pp-admin-service/src/main/java/com/pp/admin/controller/SettlementController.java
+- [ ] T135 [P] [US7] Create settlement database schema in infrastructure/sql/02_sharded_tables.sql
+- [ ] T136 [P] [US7] Configure scheduled jobs for daily reconciliation in pp-settlement-service/src/main/resources/
+- [ ] T137 [P] [US7] Create settlement admin UI components in frontend/admin-console/src/components/settlement/
+- [ ] T138 [P] [US7] Implement settlement management pages in frontend/admin-console/src/pages/settlement/
+
+**Checkpoint**: Daily financial reconciliation should be accurate and automated
 
 ---
 
-## Phase 7: User Story 5 - 风险管理系统 (Priority: P2)
+## Phase 10: User Story 8 - 风险管理系统 (Priority: P2)
 
 **Goal**: 实现风险控制功能，包括风险规则引擎、风险评估和风险事件处理
 
 **Independent Test**: 构造各种风险场景，验证规则引擎和系统响应
 
-### Implementation for User Story 5
+### Implementation for User Story 8
 
-- [ ] T093 [P] [US5] Create RiskAssessment aggregate root in pp-risk-service/src/main/java/com/pp/risk/domain/RiskAssessment.java
-- [ ] T094 [P] [US5] Create RiskRule entity in pp-risk-service/src/main/java/com/pp/risk/domain/RiskRule.java
-- [ ] T095 [P] [US5] Create SecurityPolicy entity in pp-risk-service/src/main/java/com/pp/risk/domain/SecurityPolicy.java
-- [ ] T096 [P] [US5] Implement RiskAssessmentService in pp-risk-service/src/main/java/com/pp/risk/service/RiskAssessmentService.java
-- [ ] T097 [P] [US5] Implement RiskRuleEngine in pp-risk-service/src/main/java/com/pp/risk/service/RiskRuleEngine.java
-- [ ] T098 [US5] Create risk domain events (RiskAssessed, SecurityAlertTriggered) in pp-common/pp-common-events/src/main/java/com/pp/common/events/risk/
-- [ ] T099 [P] [US5] Implement risk evaluation interceptor in pp-risk-service/src/main/java/com/pp/risk/interceptor/RiskEvaluationInterceptor.java
-- [ ] T100 [P] [US5] Create risk repository interfaces in pp-risk-service/src/main/java/com/pp/risk/repository/
-- [ ] T101 [P] [US5] Create risk DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/risk/
-- [ ] T102 [P] [US5] Implement risk Dubbo service interface in pp-risk-service/src/main/java/com/pp/risk/api/RiskDubboService.java
-- [ ] T103 [P] [US5] Create risk management REST controller in pp-admin-service/src/main/java/com/pp/admin/controller/RiskController.java
-- [ ] T104 [P] [US5] Create risk database schema in infrastructure/sql/02_sharded_tables.sql
-- [ ] T105 [P] [US5] Implement risk rule configuration management in pp-risk-service/src/main/java/com/pp/risk/service/RiskRuleService.java
-- [ ] T106 [P] [US5] Create risk admin UI components in frontend/admin-console/src/components/risk/
-- [ ] T107 [P] [US5] Implement risk management pages in frontend/admin-console/src/pages/risk/
+- [ ] T139 [P] [US8] Create RiskAssessment aggregate root in pp-risk-service/src/main/java/com/pp/risk/domain/RiskAssessment.java
+- [ ] T140 [P] [US8] Create RiskRule entity in pp-risk-service/src/main/java/com/pp/risk/domain/RiskRule.java
+- [ ] T141 [P] [US8] Create SecurityPolicy entity in pp-risk-service/src/main/java/com/pp/risk/domain/SecurityPolicy.java
+- [ ] T142 [P] [US8] Implement RiskAssessmentService in pp-risk-service/src/main/java/com/pp/risk/service/RiskAssessmentService.java
+- [ ] T143 [P] [US8] Implement RiskRuleEngine in pp-risk-service/src/main/java/com/pp/risk/service/RiskRuleEngine.java
+- [ ] T144 [US8] Create risk domain events (RiskAssessed, SecurityAlertTriggered) in pp-common/pp-common-events/src/main/java/com/pp/common/events/risk/
+- [ ] T145 [P] [US8] Implement risk evaluation interceptor in pp-risk-service/src/main/java/com/pp/risk/interceptor/RiskEvaluationInterceptor.java
+- [ ] T146 [P] [US8] Create risk repository interfaces in pp-risk-service/src/main/java/com/pp/risk/repository/
+- [ ] T147 [P] [US8] Create risk DTOs in pp-common/pp-common-dto/src/main/java/com/pp/common/dto/risk/
+- [ ] T148 [P] [US8] Implement risk Dubbo service interface in pp-risk-service/src/main/java/com/pp/risk/api/RiskDubboService.java
+- [ ] T149 [P] [US8] Create risk management REST controller in pp-admin-service/src/main/java/com/pp/admin/controller/RiskController.java
+- [ ] T150 [P] [US8] Create risk database schema in infrastructure/sql/02_sharded_tables.sql
+- [ ] T151 [P] [US8] Implement risk rule configuration management in pp-risk-service/src/main/java/com/pp/risk/service/RiskRuleService.java
+- [ ] T152 [P] [US8] Create risk admin UI components in frontend/admin-console/src/components/risk/
+- [ ] T153 [US8] Implement risk management pages in frontend/admin-console/src/pages/risk/
+
+**Checkpoint**: Risk management system should protect against fraudulent activities
 
 ---
 
-## Phase 8: Polish & Cross-Cutting Concerns
+## Phase 11: Saga模式实现 (Cross-Cutting Concerns)
+
+**Purpose**: 实现分布式事务协调和最终一致性机制
+
+### Implementation for Saga Pattern
+
+- [ ] T154 [P] Create Saga execution engine in pp-common/pp-common-saga/src/main/java/com/pp/common/saga/engine/SagaEngine.java
+- [ ] T155 [P] Create Saga definition and orchestration components in pp-common/pp-common-saga/src/main/java/com/pp/common/saga/
+- [ ] T156 [P] Implement payment processing saga orchestrator in pp-payment-service/src/main/java/com/pp/payment/saga/PaymentSagaOrchestrator.java
+- [ ] T157 [P] Create saga state repository in pp-common/pp-common-saga/src/main/java/com/pp/common/saga/repository/
+- [ ] T158 [P] Implement compensation actions for payment operations in pp-payment-service/src/main/java/com/pp/payment/saga/compensation/
+- [ ] T159 [P] Create saga timeout and retry mechanisms in pp-common/pp-common-saga/src/main/java/com/pp/common/saga/
+- [ ] T160 [P] Implement distributed transaction coordinator in pp-common/pp-common-saga/src/main/java/com/pp/common/saga/coordinator/
+- [ ] T161 [P] Add saga event listeners and handlers in pp-payment-service/src/main/java/com/pp/payment/saga/handler/
+- [ ] T162 [P] Create saga monitoring and metrics in pp-common/pp-common-saga/src/main/java/com/pp/common/saga/monitoring/
+- [ ] T163 [US4] Add compensation steps to payment transaction saga in pp-payment-service/src/main/java/com/pp/payment/saga/
+- [ ] T164 [US4] Implement order-payment coordination saga in pp-order-service/src/main/java/com/pp/order/saga/
+- [ ] T165 [US4] Add notification compensation for failed transactions in pp-notification-service/src/main/java/com/pp/notification/saga/
+
+**Checkpoint**: Distributed transaction coordination with Saga pattern should be functional
+
+---
+
+## Phase 12: Polish & Cross-Cutting Concerns
 
 **Purpose**: Improvements that affect multiple user stories
 
 **Payment Platform Polish Tasks:**
-- [ ] T108 [P] Payment performance optimization and load testing
-- [ ] T109 [P] Payment security hardening and vulnerability assessment
-- [ ] T110 Payment reconciliation and settlement batch processing optimization
-- [ ] T111 Documentation updates for payment APIs and architecture
-- [ ] T112 [P] Additional payment unit tests with edge cases
-- [ ] T113 Payment monitoring and alerting setup
-- [ ] T114 Payment data migration and backup strategies
-- [ ] T115 Payment gateway failover and disaster recovery testing
-- [ ] T116 Run comprehensive payment platform validation and quickstart.md testing
-- [ ] T117 [P] Event sourcing performance optimization and event compression
-- [ ] T118 [P] CQRS read model refresh and consistency validation
-- [ ] T119 [P] Distributed tracing implementation across microservices
-- [ ] T120 [P] Circuit breaker and retry pattern implementation for service resilience
-- [ ] T121 Final integration testing across all user stories
-- [ ] T122 Performance benchmarking and optimization
-- [ ] T123 Security audit and penetration testing
-- [ ] T124 Documentation completion and deployment guide
+- [ ] T166 [P] Payment performance optimization and load testing
+- [ ] T167 [P] Payment security hardening and vulnerability assessment
+- [ ] T168 Payment reconciliation and settlement batch processing optimization
+- [ ] T169 Documentation updates for payment APIs and architecture
+- [ ] T170 [P] Additional payment unit tests with edge cases
+- [ ] T171 Payment monitoring and alerting setup
+- [ ] T172 Payment data migration and backup strategies
+- [ ] T173 Payment gateway failover and disaster recovery testing
+- [ ] T174 Run comprehensive payment platform validation and quickstart.md testing
+- [ ] T175 [P] Event sourcing performance optimization and event compression
+- [ ] T176 [P] CQRS read model refresh and consistency validation
+- [ ] T177 [P] Distributed tracing implementation across microservices
+- [ ] T178 [P] Circuit breaker and retry pattern implementation for service resilience
+- [ ] T179 Final integration testing across all user stories
+- [ ] T180 Performance benchmarking and optimization
+- [ ] T181 Security audit and penetration testing
+- [ ] T182 Documentation completion and deployment guide
 
 ---
 
@@ -248,11 +361,14 @@ Payment Platform Foundational Tasks:
 
 ### User Story Dependencies
 
-- **User Story 1 (P1)**: Can start after Foundational (Phase 2) - No dependencies on other stories
-- **User Story 2 (P1)**: Can start after Foundational (Phase 2) - May integrate with US1 but should be independently testable
-- **User Story 3 (P1)**: Can start after Foundational (Phase 2) - Depends on US2 for payment state updates
-- **User Story 4 (P2)**: Can start after Foundational (Phase 2) - Depends on US2 for transaction data
-- **User Story 5 (P2)**: Can start after Foundational (Phase 2) - Depends on US2 for payment flow integration
+- **User Story 1 (用户注册认证) (P1)**: Can start after Foundational (Phase 2) - No dependencies on other stories
+- **User Story 2 (商户管理) (P1)**: Can start after Foundational (Phase 2) - May integrate with US1 but should be independently testable
+- **User Story 3 (用户订单管理) (P1)**: Can start after Foundational (Phase 2) - May integrate with US1 and US4 but should be independently testable
+- **User Story 4 (商户支付交易) (P1)**: Can start after Foundational (Phase 2) - Core payment functionality, may integrate with US1, US2, US3
+- **User Story 5 (商户订单管理) (P2)**: Can start after US4 - Depends on payment transaction data
+- **User Story 6 (异步通知) (P1)**: Can start after US4 - Depends on payment transaction processing
+- **User Story 7 (每日对账) (P2)**: Can start after US4 and US6 - Depends on completed payment transactions
+- **User Story 8 (风险管理系统) (P2)**: Can start after US4 - Integrates with payment processing for risk assessment
 
 ### Within Each User Story
 
@@ -327,39 +443,47 @@ With multiple developers:
 ### Critical Path Analysis
 
 **Critical Path (Must be sequential)**:
-- Phase 1 (Setup) → Phase 2 (Foundational) → Phase 3 (US1: 商户管理) → Phase 4 (US2: 支付交易)
+- Phase 1 (Setup) → Phase 2 (Foundational) → Phase 3 (US1: 用户注册认证) → Phase 4 (US2: 商户管理) → Phase 6 (US4: 商户支付交易)
 
 **Parallel Opportunities**:
-- US3 (异步通知) can start when US2 reaches 50% completion
-- US4 (对账) and US5 (风控) can start in parallel after US2 completion
+- US3 (用户订单管理) can start when US1 and US2 are 50% complete
+- US5 (商户订单管理) can start after US4 completion
+- US6 (异步通知) can start when US4 reaches 50% completion
+- US7 (每日对账) and US8 (风险管理系统) can start in parallel after US4 and US6 completion
 - UI components can be developed in parallel with backend services
 
 ---
 
 ## Summary
 
-**Total Task Count**: 124 tasks
+**Total Task Count**: 169 tasks
 **Tasks per User Story**:
-- User Story 1 (商户管理): 20 tasks (T020-T039)
-- User Story 2 (支付交易): 21 tasks (T040-T060)
-- User Story 3 (异步通知): 15 tasks (T061-T075)
-- User Story 4 (对账): 17 tasks (T076-T092)
-- User Story 5 (风控): 15 tasks (T093-T107)
+- User Story 1 (用户注册认证): 20 tasks (T020-T039)
+- User Story 2 (商户管理): 20 tasks (T040-T059)
+- User Story 3 (用户订单管理): 17 tasks (T060-T076)
+- User Story 4 (商户支付交易): 21 tasks (T077-T097)
+- User Story 5 (商户订单管理): 9 tasks (T098-T106)
+- User Story 6 (异步通知): 15 tasks (T107-T121)
+- User Story 7 (每日对账): 17 tasks (T122-T138)
+- User Story 8 (风险管理系统): 15 tasks (T139-T153)
 
 **Parallel Opportunities Identified**:
-- 19 parallel tasks in Setup phase
-- 7 parallel tasks in Foundational phase
+- 19 parallel tasks in Setup phase (T001-T006)
+- 7 parallel tasks in Foundational phase (T007-T019)
 - Multiple parallel opportunities within each user story
 - Cross-story parallel development possible after foundational completion
 
 **Independent Test Criteria for Each Story**:
-- US1: Create test merchant, verify admin review workflow, test API key generation
-- US2: Initiate payment via API, verify status tracking, test refund process
-- US3: Simulate channel notifications, verify status sync, test retry mechanism
-- US4: Generate test transactions, verify reconciliation algorithm, test settlement generation
-- US5: Construct risk scenarios, verify rule engine, test system response
+- US1: Create test user account, verify registration flow, test authentication mechanism
+- US2: Create test merchant, verify admin review workflow, test API key generation
+- US3: Create test orders, verify order status tracking, test payment history viewing
+- US4: Initiate payment via API, verify status tracking, test refund process
+- US5: Create test order data, verify analytics accuracy, test report export
+- US6: Simulate channel notifications, verify status sync, test retry mechanism
+- US7: Generate test transactions, verify reconciliation algorithm, test settlement generation
+- US8: Construct risk scenarios, verify rule engine, test system response
 
-**Suggested MVP Scope**: User Story 1 (商户管理) only - provides core merchant onboarding and management capabilities
+**Suggested MVP Scope**: User Stories 1, 2, 3, 4, and 6 (all P1 stories) provide complete payment platform functionality with user management, merchant management, order tracking, payment processing, and notification handling
 
 **Format Validation**: All tasks follow the strict checklist format with checkbox, ID, labels, and file paths
 
