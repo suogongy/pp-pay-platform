@@ -1,0 +1,293 @@
+.dashboard-overview {
+  padding: 24px;
+  background: #f5f5f5;
+}
+
+.dashboard-overview-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-overview-error {
+  margin-bottom: 16px;
+}
+
+.dashboard-overview-empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 头部样式 */
+.dashboard-overview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 16px 24px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-overview-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-overview-title h3 {
+  margin: 0;
+  color: #262626;
+  font-weight: 600;
+}
+
+.dashboard-overview-controls {
+  display: flex;
+  align-items: center;
+}
+
+/* 警报样式 */
+.dashboard-overview-alerts {
+  margin-bottom: 16px;
+}
+
+/* 卡片样式 */
+.dashboard-overview-cards {
+  margin-bottom: 24px;
+}
+
+.dashboard-overview-cards .ant-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.dashboard-overview-cards .ant-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+/* 统计数字样式 */
+.dashboard-overview-cards .ant-statistic {
+  text-align: center;
+}
+
+.dashboard-overview-cards .ant-statistic-title {
+  color: #8c8c8c;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.dashboard-overview-cards .ant-statistic-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dashboard-overview-cards .ant-statistic-content .ant-statistic-content-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.dashboard-overview-cards .ant-statistic-content .anticon {
+  font-size: 20px;
+}
+
+/* 统计详情样式 */
+.statistic-details {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+  font-size: 12px;
+}
+
+.statistic-suffix {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+}
+
+.change-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 快速操作样式 */
+.dashboard-overview-actions {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-overview-actions .ant-card-head {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.dashboard-overview-actions .ant-card-head-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.dashboard-overview-actions .ant-card-body {
+  padding: 24px;
+}
+
+.dashboard-overview-actions .ant-btn {
+  height: 48px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dashboard-overview-actions .ant-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* 响应式样式 */
+@media (max-width: 768px) {
+  .dashboard-overview {
+    padding: 16px;
+  }
+
+  .dashboard-overview-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .dashboard-overview-title {
+    justify-content: center;
+  }
+
+  .dashboard-overview-controls {
+    justify-content: center;
+  }
+
+  .dashboard-overview-cards .ant-statistic-content .ant-statistic-content-value {
+    font-size: 20px;
+  }
+
+  .dashboard-overview-actions .ant-card-body {
+    padding: 16px;
+  }
+
+  .dashboard-overview-actions .ant-btn {
+    height: 40px;
+  }
+}
+
+@media (max-width: 576px) {
+  .dashboard-overview-cards .ant-statistic-content .ant-statistic-content-value {
+    font-size: 18px;
+  }
+
+  .statistic-details {
+    font-size: 11px;
+  }
+
+  .dashboard-overview-actions .ant-btn {
+    height: 36px;
+    font-size: 13px;
+  }
+}
+
+/* 加载状态样式 */
+.dashboard-overview-loading .ant-spin-text {
+  margin-top: 16px;
+  color: #8c8c8c;
+}
+
+/* 错误状态样式 */
+.dashboard-overview-error .ant-alert {
+  border-radius: 8px;
+}
+
+/* 空状态样式 */
+.dashboard-overview-empty .ant-alert {
+  border-radius: 8px;
+  margin: 0;
+}
+
+/* 图标颜色主题 */
+.dashboard-overview-cards .ant-statistic-content .anticon-shopping {
+  color: #1890ff;
+}
+
+.dashboard-overview-cards .ant-statistic-content .anticon-dollar {
+  color: #52c41a;
+}
+
+.dashboard-overview-cards .ant-statistic-content .anticon-user {
+  color: #722ed1;
+}
+
+.dashboard-overview-cards .ant-statistic-content .anticon-rise {
+  color: #fa8c16;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-overview-cards .ant-card {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.dashboard-overview-cards .ant-card:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.dashboard-overview-cards .ant-card:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dashboard-overview-cards .ant-card:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.dashboard-overview-cards .ant-card:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+/* 数字增长动画 */
+@keyframes countUp {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dashboard-overview-cards .ant-statistic-content-value {
+  animation: countUp 0.8s ease-out;
+}

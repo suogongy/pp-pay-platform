@@ -1,28 +1,31 @@
-/**
- * 风险规则实体
- *
- * 定义风险评估的业务规则，包括规则条件、权重、评分等
- */
-
 package com.pp.risk.domain;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.domain.AbstractAggregateRoot;
+import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Map;
+import java.util.Set;
 
 /**
- * 风险规则实体
+ * 风险规则
+ * 聚合根
+ *
+ * @author PP Team
+ * @version 1.0.0
  */
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class RiskRule {
+@EqualsAndHashCode(callSuper = true)
+@Document(collection = "risk_rules")
+public class RiskRule extends AbstractAggregateRoot<String> {
 
     /**
      * 规则ID
@@ -36,6 +39,11 @@ public class RiskRule {
     private String ruleName;
 
     /**
+     * 规则代码
+     */
+    private String ruleCode;
+
+    /**
      * 规则描述
      */
     private String description;
@@ -43,67 +51,52 @@ public class RiskRule {
     /**
      * 规则类型
      */
-    private RiskRuleType ruleType;
+    private RuleType ruleType;
 
     /**
-     * 规则分类
+     * 风险类型
      */
-    private String category;
+    private RiskType riskType;
 
     /**
      * 规则状态
      */
-    private RiskRuleStatus status;
+    private RuleStatus status;
 
     /**
-     * 规则优先级
+     * 触发条件
      */
-    private Integer priority;
+    private TriggerCondition triggerCondition;
 
     /**
-     * 规则权重
+     * 风险动作
      */
-    private Integer weight;
+    private RiskAction riskAction;
 
     /**
-     * 风险评分
+     * 风险分数
      */
     private Integer riskScore;
 
     /**
-     * 规则条件表达式
-     */
-    private String condition;
-
-    /**
-     * 规则条件参数
-     */
-    private Map<String, Object> conditionParams;
-
-    /**
-     * 适用的事件类型
-     */
-    private List<String> applicableEventTypes;
-
-    /**
-     * 适用的时间范围
-     */
-    private TimeRange timeRange;
-
-    /**
-     * 规则动作
-     */
-    private List<RuleAction> actions;
-
-    /**
      * 规则配置
      */
-    private Map<String, Object> configuration;
+    private RuleConfiguration configuration;
 
     /**
-     * 统计信息
+     * 规则元数据
      */
-    private RuleStatistics statistics;
+    private RuleMetadata metadata;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime createdAt;
+
+    /**
+     * 更新时间
+     */
+    private LocalDateTime updatedAt;
 
     /**
      * 创建者
@@ -118,587 +111,675 @@ public class RiskRule {
     /**
      * 版本号
      */
-    private String version;
+    private Long version;
 
     /**
      * 标签
      */
-    private List<String> tags;
+    private Set<String> tags;
 
     /**
-     * 创建时间
+     * 构造方法
      */
-    private LocalDateTime createdAt;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime updatedAt;
-
-    /**
-     * 生效时间
-     */
-    private LocalDateTime effectiveFrom;
-
-    /**
-     * 失效时间
-     */
-    private LocalDateTime effectiveTo;
-
-    /**
-     * 是否启用
-     */
-    private Boolean enabled;
-
-    /**
-     * 创建风险规则
-     */
-    public static RiskRule create(String ruleName, String description, RiskRuleType ruleType,
-                                 String category, String condition, Map<String, Object> conditionParams,
-                                 List<String> applicableEventTypes, Integer priority, Integer weight,
-                                 Integer riskScore, List<RuleAction> actions, String createdBy) {
-        RiskRule rule = RiskRule.builder()
-                .ruleId(UUID.randomUUID().toString())
-                .ruleName(ruleName)
-                .description(description)
-                .ruleType(ruleType)
-                .category(category)
-                .status(RiskRuleStatus.DRAFT)
-                .priority(priority != null ? priority : 1)
-                .weight(weight != null ? weight : 1)
-                .riskScore(riskScore != null ? riskScore : 10)
-                .condition(condition)
-                .conditionParams(conditionParams != null ? new HashMap<>(conditionParams) : new HashMap<>())
-                .applicableEventTypes(applicableEventTypes != null ? new ArrayList<>(applicableEventTypes) : new ArrayList<>())
-                .actions(actions != null ? new ArrayList<>(actions) : new ArrayList<>())
-                .configuration(new HashMap<>())
-                .statistics(new RuleStatistics())
-                .createdBy(createdBy)
-                .version("1.0")
-                .tags(new ArrayList<>())
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .effectiveFrom(LocalDateTime.now())
-                .enabled(true)
-                .build();
-
-        return rule;
-    }
-
-    /**
-     * 验证规则条件
-     */
-    public RuleEvaluationResult evaluate(RiskAssessment assessment) {
-        try {
-            if (!enabled || !isActive()) {
-                return RuleEvaluationResult.notApplicable("规则未启用或已过期");
-            }
-
-            if (!isApplicableToEventType(assessment.getEventType())) {
-                return RuleEvaluationResult.notApplicable("规则不适用于此事件类型");
-            }
-
-            if (!isInTimeRange()) {
-                return RuleEvaluationResult.notApplicable("不在规则生效时间范围内");
-            }
-
-            // 解析并执行条件表达式
-            boolean conditionMet = evaluateCondition(assessment);
-
-            if (conditionMet) {
-                return RuleEvaluationResult.matched(riskScore, weight, buildEvaluationData(assessment));
-            } else {
-                return RuleEvaluationResult.notMatched();
-            }
-
-        } catch (Exception e) {
-            return RuleEvaluationResult.error("规则执行失败: " + e.getMessage());
-        }
-    }
-
-    /**
-     * 激活规则
-     */
-    public void activate() {
-        if (status != RiskRuleStatus.DRAFT) {
-            throw new IllegalStateException("只能激活草稿状态的规则");
-        }
-
-        this.status = RiskRuleStatus.ACTIVE;
-        this.enabled = true;
+    public RiskRule(String ruleName, String ruleCode, RuleType ruleType, RiskType riskType,
+                   TriggerCondition triggerCondition, RiskAction riskAction, Integer riskScore,
+                   String createdBy) {
+        this.ruleId = "RULE-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 10000);
+        this.ruleName = ruleName;
+        this.ruleCode = ruleCode;
+        this.ruleType = ruleType;
+        this.riskType = riskType;
+        this.triggerCondition = triggerCondition;
+        this.riskAction = riskAction;
+        this.riskScore = riskScore;
+        this.status = RuleStatus.ACTIVE;
+        this.createdBy = createdBy;
+        this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        this.version = 1L;
+
+        // 发布规则创建事件
+        registerEvent(new RiskRuleCreatedEvent(this));
+    }
+
+    /**
+     * 启用规则
+     */
+    public void activateRule(String operator) {
+        if (this.status == RuleStatus.ACTIVE) {
+            return;
+        }
+
+        this.status = RuleStatus.ACTIVE;
+        this.updatedBy = operator;
+        this.updatedAt = LocalDateTime.now();
+        this.version++;
+
+        // 发布规则启用事件
+        registerEvent(new RiskRuleActivatedEvent(this));
     }
 
     /**
      * 停用规则
      */
-    public void deactivate() {
-        if (status == RiskRuleStatus.DRAFT) {
-            throw new IllegalStateException("草稿状态的规则无需停用");
+    public void deactivateRule(String operator) {
+        if (this.status == RuleStatus.INACTIVE) {
+            return;
         }
 
-        this.status = RiskRuleStatus.INACTIVE;
-        this.enabled = false;
+        this.status = RuleStatus.INACTIVE;
+        this.updatedBy = operator;
         this.updatedAt = LocalDateTime.now();
+        this.version++;
+
+        // 发布规则停用事件
+        registerEvent(new RiskRuleDeactivatedEvent(this));
     }
 
     /**
-     * 更新规则
+     * 归档规则
      */
-    public void updateRule(String ruleName, String description, String condition,
-                           Map<String, Object> conditionParams, Integer priority, Integer weight,
-                           Integer riskScore, List<RuleAction> actions, String updatedBy) {
-        if (status == RiskRuleStatus.ACTIVE) {
-            throw new IllegalStateException("无法更新已激活的规则");
+    public void archiveRule(String operator) {
+        if (this.status == RuleStatus.ARCHIVED) {
+            return;
         }
 
-        this.ruleName = ruleName;
-        this.description = description;
-        this.condition = condition;
-        this.conditionParams = conditionParams != null ? new HashMap<>(conditionParams) : new HashMap<>();
-        this.priority = priority;
-        this.weight = weight;
-        this.riskScore = riskScore;
-        this.actions = actions != null ? new ArrayList<>(actions) : new ArrayList<>();
-        this.updatedBy = updatedBy;
+        this.status = RuleStatus.ARCHIVED;
+        this.updatedBy = operator;
         this.updatedAt = LocalDateTime.now();
+        this.version++;
+
+        // 发布规则归档事件
+        registerEvent(new RiskRuleArchivedEvent(this));
     }
 
     /**
-     * 创建新版本
+     * 更新规则配置
      */
-    public RiskRule createNewVersion(String newVersion, String updatedBy) {
-        RiskRule newRule = RiskRule.builder()
-                .ruleId(UUID.randomUUID().toString())
+    public void updateConfiguration(RuleConfiguration newConfiguration, String operator) {
+        if (!this.configuration.equals(newConfiguration)) {
+            RuleConfiguration oldConfiguration = this.configuration;
+            this.configuration = newConfiguration;
+            this.updatedBy = operator;
+            this.updatedAt = LocalDateTime.now();
+            this.version++;
+
+            // 发布配置更新事件
+            registerEvent(new RiskRuleConfigurationUpdatedEvent(this, oldConfiguration, newConfiguration));
+        }
+    }
+
+    /**
+     * 更新风险动作
+     */
+    public void updateRiskAction(RiskAction newRiskAction, String operator) {
+        if (!this.riskAction.equals(newRiskAction)) {
+            RiskAction oldAction = this.riskAction;
+            this.riskAction = newRiskAction;
+            this.updatedBy = operator;
+            this.updatedAt = LocalDateTime.now();
+            this.version++;
+
+            // 发布风险动作更新事件
+            registerEvent(new RiskRuleActionUpdatedEvent(this, oldAction, newRiskAction));
+        }
+    }
+
+    /**
+     * 更新风险分数
+     */
+    public void updateRiskScore(Integer newRiskScore, String operator) {
+        if (!this.riskScore.equals(newRiskScore)) {
+            Integer oldScore = this.riskScore;
+            this.riskScore = newRiskScore;
+            this.updatedBy = operator;
+            this.updatedAt = LocalDateTime.now();
+            this.version++;
+
+            // 发布风险分数更新事件
+            registerEvent(new RiskRuleScoreUpdatedEvent(this, oldScore, newRiskScore));
+        }
+    }
+
+    /**
+     * 检查规则是否匹配
+     */
+    public boolean matches(RiskContext context) {
+        if (this.status != RuleStatus.ACTIVE) {
+            return false;
+        }
+
+        return evaluateCondition(context, this.triggerCondition);
+    }
+
+    /**
+     * 执行规则
+     */
+    public RiskRuleResult execute(RiskContext context) {
+        if (!matches(context)) {
+            return RiskRuleResult.notMatched(this.ruleId);
+        }
+
+        // 计算风险分数
+        Integer calculatedScore = calculateRiskScore(context);
+
+        // 应用规则逻辑
+        RiskRuleResult result = applyRuleLogic(context, calculatedScore);
+
+        // 发布规则执行事件
+        registerEvent(new RiskRuleExecutedEvent(this, context, result));
+
+        return result;
+    }
+
+    /**
+     * 计算风险分数
+     */
+    private Integer calculateRiskScore(RiskContext context) {
+        // 基础风险分数
+        Integer baseScore = this.riskScore;
+
+        // 根据配置调整分数
+        if (this.configuration != null && this.configuration.getScoreAdjustment() != null) {
+            baseScore = this.configuration.getScoreAdjustment().apply(baseScore, context);
+        }
+
+        return baseScore;
+    }
+
+    /**
+     * 应用规则逻辑
+     */
+    private RiskRuleResult applyRuleLogic(RiskContext context, Integer calculatedScore) {
+        RiskRuleResult.RiskRuleResultBuilder builder = RiskRuleResult.builder()
+                .ruleId(this.ruleId)
                 .ruleName(this.ruleName)
-                .description(this.description)
-                .ruleType(this.ruleType)
-                .category(this.category)
-                .status(RiskRuleStatus.DRAFT)
-                .priority(this.priority)
-                .weight(this.weight)
-                .riskScore(this.riskScore)
-                .condition(this.condition)
-                .conditionParams(new HashMap<>(this.conditionParams))
-                .applicableEventTypes(new ArrayList<>(this.applicableEventTypes))
-                .actions(new ArrayList<>(this.actions))
-                .configuration(new HashMap<>(this.configuration))
-                .statistics(new RuleStatistics())
-                .createdBy(updatedBy)
-                .version(newVersion)
-                .tags(new ArrayList<>(this.tags))
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .effectiveFrom(LocalDateTime.now())
-                .enabled(true)
-                .build();
+                .ruleCode(this.ruleCode)
+                .riskType(this.riskType)
+                .matched(true)
+                .riskScore(calculatedScore)
+                .riskAction(this.riskAction)
+                .executionTime(LocalDateTime.now());
 
-        return newRule;
-    }
-
-    /**
-     * 添加统计
-     */
-    public void addStatistics(boolean matched, LocalDateTime evaluationTime) {
-        if (statistics != null) {
-            statistics.addEvaluation(matched, evaluationTime);
+        // 根据规则类型执行特定逻辑
+        switch (this.ruleType) {
+            case TRANSACTION_AMOUNT:
+                return applyTransactionAmountRule(context, builder);
+            case TRANSACTION_FREQUENCY:
+                return applyTransactionFrequencyRule(context, builder);
+            case LOCATION_RISK:
+                return applyLocationRiskRule(context, builder);
+            case DEVICE_RISK:
+                return applyDeviceRiskRule(context, builder);
+            case USER_BEHAVIOR:
+                return applyUserBehaviorRule(context, builder);
+            case BLACKLIST:
+                return applyBlacklistRule(context, builder);
+            case VELOCITY_CHECK:
+                return applyVelocityCheckRule(context, builder);
+            case CUSTOM:
+                return applyCustomRule(context, builder);
+            default:
+                return builder.build();
         }
     }
-
-    /**
-     * 获取执行率
-     */
-    public Double getExecutionRate() {
-        if (statistics == null || statistics.getTotalEvaluations() == 0) {
-            return 0.0;
-        }
-        return (double) statistics.getMatchCount() / statistics.getTotalEvaluations() * 100;
-    }
-
-    /**
-     * 获取命中率
-     */
-    public Double getHitRate() {
-        if (statistics == null || statistics.getTotalEvaluations() == 0) {
-            return 0.0;
-        }
-        return (double) statistics.getHitCount() / statistics.getTotalEvaluations() * 100;
-    }
-
-    // 私有辅助方法
 
     /**
      * 评估条件
      */
-    private boolean evaluateCondition(RiskAssessment assessment) {
-        // 这里应该实现实际的条件评估逻辑
-        // 可以使用表达式引擎如SpEL或MVEL
-        
-        // 简单示例：根据规则条件类型进行评估
-        if (condition == null || condition.trim().isEmpty()) {
-            return false;
+    private boolean evaluateCondition(RiskContext context, TriggerCondition condition) {
+        if (condition == null) {
+            return true;
         }
 
-        try {
-            // TODO: 实现复杂条件表达式解析和执行
-            // 这里只是示例，实际应该使用专业的规则引擎
-            
-            switch (ruleType) {
-                case AMOUNT_THRESHOLD:
-                    return evaluateAmountThreshold(assessment);
-                case FREQUENCY_CHECK:
-                    return evaluateFrequencyCheck(assessment);
-                case LOCATION_CHECK:
-                    return evaluateLocationCheck(assessment);
-                case DEVICE_CHECK:
-                    return evaluateDeviceCheck(assessment);
-                case TIME_PATTERN:
-                    return evaluateTimePattern(assessment);
-                case BLACKLIST_CHECK:
-                    return evaluateBlacklistCheck(assessment);
-                case BEHAVIOR_PATTERN:
-                    return evaluateBehaviorPattern(assessment);
-                default:
-                    return evaluateCustomCondition(assessment);
+        // 实现条件评估逻辑
+        for (Map.Entry<String, Object> entry : condition.getConditions().entrySet()) {
+            String fieldName = entry.getKey();
+            Object expectedValue = entry.getValue();
+            Object actualValue = getFieldValue(context, fieldName);
+
+            if (!evaluateValue(actualValue, expectedValue)) {
+                return false;
             }
-        } catch (Exception e) {
-            throw new RuntimeException("条件评估失败: " + e.getMessage(), e);
-        }
-    }
-
-    /**
-     * 评估金额阈值条件
-     */
-    private boolean evaluateAmountThreshold(RiskAssessment assessment) {
-        if (assessment.getTransactionInfo() == null) {
-            return false;
         }
 
-        java.math.BigDecimal amount = assessment.getTransactionInfo().getAmount();
-        if (amount == null) {
-            return false;
-        }
-
-        // 从条件参数中获取阈值
-        Object threshold = conditionParams.get("threshold");
-        if (threshold == null) {
-            return false;
-        }
-
-        java.math.BigDecimal thresholdAmount = new java.math.BigDecimal(threshold.toString());
-        return amount.compareTo(thresholdAmount) > 0;
-    }
-
-    /**
-     * 评估频率检查条件
-     */
-    private boolean evaluateFrequencyCheck(RiskAssessment assessment) {
-        // TODO: 实现频率检查逻辑
-        // 需要查询历史数据来判断是否在指定时间范围内超过频率限制
-        return false;
-    }
-
-    /**
-     * 评估地理位置检查条件
-     */
-    private boolean evaluateLocationCheck(RiskAssessment assessment) {
-        if (assessment.getDeviceInfo() == null) {
-            return false;
-        }
-
-        String location = assessment.getDeviceInfo().getLocation();
-        if (location == null) {
-            return false;
-        }
-
-        // 从条件参数中获取高风险地区列表
-        @SuppressWarnings("unchecked")
-        List<String> riskLocations = (List<String>) conditionParams.get("riskLocations");
-        if (riskLocations == null || riskLocations.isEmpty()) {
-            return false;
-        }
-
-        return riskLocations.contains(location);
-    }
-
-    /**
-     * 评估设备检查条件
-     */
-    private boolean evaluateDeviceCheck(RiskAssessment assessment) {
-        if (assessment.getDeviceInfo() == null) {
-            return false;
-        }
-
-        // 检查是否为代理、VPN或Tor网络
-        Boolean isProxy = assessment.getDeviceInfo().getIsProxy();
-        Boolean isVpn = assessment.getDeviceInfo().getIsVpn();
-        Boolean isTor = assessment.getDeviceInfo().getIsTor();
-
-        return Boolean.TRUE.equals(isProxy) || Boolean.TRUE.equals(isVpn) || Boolean.TRUE.equals(isTor);
-    }
-
-    /**
-     * 评估时间模式条件
-     */
-    private boolean evaluateTimePattern(RiskAssessment assessment) {
-        // TODO: 实现时间模式检查逻辑
-        // 检查交易时间是否在异常时间段（如凌晨2-5点）
-        LocalDateTime transactionTime = assessment.getTransactionInfo() != null ? 
-                assessment.getTransactionInfo().getTransactionTime() : LocalDateTime.now();
-        
-        int hour = transactionTime.getHour();
-        return hour >= 2 && hour <= 5;
-    }
-
-    /**
-     * 评估黑名单检查条件
-     */
-    private boolean evaluateBlacklistCheck(RiskAssessment assessment) {
-        // TODO: 实现黑名单检查逻辑
-        // 检查用户、设备、IP是否在黑名单中
-        return false;
-    }
-
-    /**
-     * 评估行为模式条件
-     */
-    private boolean evaluateBehaviorPattern(RiskAssessment assessment) {
-        // TODO: 实现行为模式检查逻辑
-        // 分析用户行为是否异常
-        return false;
-    }
-
-    /**
-     * 评估自定义条件
-     */
-    private boolean evaluateCustomCondition(RiskAssessment assessment) {
-        // TODO: 实现自定义条件评估
-        // 使用表达式引擎解析条件表达式
-        return false;
-    }
-
-    /**
-     * 检查是否适用于事件类型
-     */
-    private boolean isApplicableToEventType(String eventType) {
-        return applicableEventTypes == null || 
-               applicableEventTypes.isEmpty() || 
-               applicableEventTypes.contains(eventType);
-    }
-
-    /**
-     * 检查是否在时间范围内
-     */
-    private boolean isInTimeRange() {
-        LocalDateTime now = LocalDateTime.now();
-        
-        if (effectiveFrom != null && now.isBefore(effectiveFrom)) {
-            return false;
-        }
-        
-        if (effectiveTo != null && now.isAfter(effectiveTo)) {
-            return false;
-        }
-        
         return true;
     }
 
     /**
-     * 检查是否激活
+     * 获取字段值
      */
-    private boolean isActive() {
-        return status == RiskRuleStatus.ACTIVE && Boolean.TRUE.equals(enabled);
-    }
-
-    /**
-     * 构建评估数据
-     */
-    private Map<String, Object> buildEvaluationData(RiskAssessment assessment) {
-        Map<String, Object> evaluationData = new HashMap<>();
-        evaluationData.put("ruleId", ruleId);
-        evaluationData.put("ruleName", ruleName);
-        evaluationData.put("ruleType", ruleType);
-        evaluationData.put("assessmentId", assessment.getAssessmentId());
-        evaluationData.put("eventId", assessment.getEventId());
-        evaluationData.put("evaluationTime", LocalDateTime.now());
-        
-        // 添加相关的评估信息
-        if (assessment.getUserInfo() != null) {
-            evaluationData.put("userId", assessment.getUserInfo().getUserId());
-        }
-        
-        if (assessment.getTransactionInfo() != null) {
-            evaluationData.put("transactionAmount", assessment.getTransactionInfo().getAmount());
-        }
-        
-        return evaluationData;
-    }
-
-    // 枚举定义
-
-    /**
-     * 风险规则类型
-     */
-    public enum RiskRuleType {
-        AMOUNT_THRESHOLD("金额阈值"),
-        FREQUENCY_CHECK("频率检查"),
-        LOCATION_CHECK("地理位置检查"),
-        DEVICE_CHECK("设备检查"),
-        TIME_PATTERN("时间模式"),
-        BLACKLIST_CHECK("黑名单检查"),
-        BEHAVIOR_PATTERN("行为模式"),
-        CUSTOM("自定义规则");
-
-        private final String description;
-
-        RiskRuleType(String description) {
-            this.description = description;
-        }
-
-        public String getDescription() {
-            return description;
+    private Object getFieldValue(RiskContext context, String fieldName) {
+        switch (fieldName) {
+            case "transactionAmount":
+                return context.getTransactionAmount();
+            case "userId":
+                return context.getUserId();
+            case "merchantId":
+                return context.getMerchantId();
+            case "deviceId":
+                return context.getDeviceId();
+            case "location":
+                return context.getLocation();
+            case "paymentMethod":
+                return context.getPaymentMethod();
+            case "ipAddress":
+                return context.getIpAddress();
+            default:
+                return context.getAttribute(fieldName);
         }
     }
 
     /**
-     * 风险规则状态
+     * 评估值
      */
-    public enum RiskRuleStatus {
-        DRAFT("草稿"),
-        ACTIVE("激活"),
-        INACTIVE("停用"),
-        ARCHIVED("已归档");
-
-        private final String description;
-
-        RiskRuleStatus(String description) {
-            this.description = description;
+    private boolean evaluateValue(Object actualValue, Object expectedValue) {
+        if (expectedValue == null) {
+            return actualValue == null;
         }
 
-        public String getDescription() {
-            return description;
-        }
-    }
-
-    // 嵌套类定义
-
-    /**
-     * 规则评估结果
-     */
-    public static class RuleEvaluationResult {
-        private final boolean matched;
-        private final boolean applicable;
-        private final Integer riskScore;
-        private final Integer weight;
-        private final Map<String, Object> evaluationData;
-        private final String errorMessage;
-
-        private RuleEvaluationResult(boolean matched, boolean applicable, Integer riskScore, 
-                                   Integer weight, Map<String, Object> evaluationData, String errorMessage) {
-            this.matched = matched;
-            this.applicable = applicable;
-            this.riskScore = riskScore;
-            this.weight = weight;
-            this.evaluationData = evaluationData;
-            this.errorMessage = errorMessage;
+        if (actualValue == null) {
+            return false;
         }
 
-        public static RuleEvaluationResult matched(Integer riskScore, Integer weight, Map<String, Object> evaluationData) {
-            return new RuleEvaluationResult(true, true, riskScore, weight, evaluationData, null);
+        if (expectedValue instanceof Range) {
+            return evaluateRange(actualValue, (Range<?>) expectedValue);
         }
 
-        public static RuleEvaluationResult notMatched() {
-            return new RuleEvaluationResult(false, true, 0, 0, null, null);
+        if (expectedValue instanceof Set) {
+            return ((Set<?>) expectedValue).contains(actualValue);
         }
 
-        public static RuleEvaluationResult notApplicable(String reason) {
-            Map<String, Object> data = new HashMap<>();
-            data.put("reason", reason);
-            return new RuleEvaluationResult(false, false, 0, 0, data, null);
-        }
-
-        public static RuleEvaluationResult error(String errorMessage) {
-            return new RuleEvaluationResult(false, false, 0, 0, null, errorMessage);
-        }
-
-        public boolean isMatched() { return matched; }
-        public boolean isApplicable() { return applicable; }
-        public Integer getRiskScore() { return riskScore; }
-        public Integer getWeight() { return weight; }
-        public Map<String, Object> getEvaluationData() { return evaluationData; }
-        public String getErrorMessage() { return errorMessage; }
-        public boolean hasError() { return errorMessage != null; }
+        return expectedValue.equals(actualValue);
     }
 
     /**
-     * 规则动作
+     * 评估范围
+     */
+    @SuppressWarnings("unchecked")
+    private boolean evaluateRange(Object actualValue, Range<?> range) {
+        if (actualValue instanceof Comparable && range.getMin() instanceof Comparable) {
+            Comparable<Comparable> actual = (Comparable<Comparable>) actualValue;
+            Comparable<Comparable> min = (Comparable<Comparable>) range.getMin();
+            Comparable<Comparable> max = (Comparable<Comparable>) range.getMax();
+
+            return actual.compareTo(min) >= 0 && actual.compareTo(max) <= 0;
+        }
+
+        return false;
+    }
+
+    /**
+     * 应用交易金额规则
+     */
+    private RiskRuleResult applyTransactionAmountRule(RiskContext context, RiskRuleResult.RiskRuleResultBuilder builder) {
+        BigDecimal amount = context.getTransactionAmount();
+        if (amount != null) {
+            builder.message(String.format("交易金额 %s 触发规则", amount));
+        }
+        return builder.build();
+    }
+
+    /**
+     * 应用交易频率规则
+     */
+    private RiskRuleResult applyTransactionFrequencyRule(RiskContext context, RiskRuleResult.RiskRuleResultBuilder builder) {
+        Integer frequency = context.getTransactionFrequency();
+        if (frequency != null) {
+            builder.message(String.format("交易频率 %s 触发规则", frequency));
+        }
+        return builder.build();
+    }
+
+    /**
+     * 应用位置风险规则
+     */
+    private RiskRuleResult applyLocationRiskRule(RiskContext context, RiskRuleResult.RiskRuleResultBuilder builder) {
+        String location = context.getLocation();
+        if (location != null) {
+            builder.message(String.format("位置 %s 触发规则", location));
+        }
+        return builder.build();
+    }
+
+    /**
+     * 应用设备风险规则
+     */
+    private RiskRuleResult applyDeviceRiskRule(RiskContext context, RiskRuleResult.RiskRuleResultBuilder builder) {
+        String deviceId = context.getDeviceId();
+        if (deviceId != null) {
+            builder.message(String.format("设备 %s 触发规则", deviceId));
+        }
+        return builder.build();
+    }
+
+    /**
+     * 应用用户行为规则
+     */
+    private RiskRuleResult applyUserBehaviorRule(RiskContext context, RiskRuleResult.RiskRuleResultBuilder builder) {
+        String behavior = context.getUserBehavior();
+        if (behavior != null) {
+            builder.message(String.format("用户行为 %s 触发规则", behavior));
+        }
+        return builder.build();
+    }
+
+    /**
+     * 应用黑名单规则
+     */
+    private RiskRuleResult applyBlacklistRule(RiskContext context, RiskRuleResult.RiskRuleResultBuilder builder) {
+        String blacklistType = context.getBlacklistType();
+        if (blacklistType != null) {
+            builder.message(String.format("黑名单类型 %s 触发规则", blacklistType));
+        }
+        return builder.build();
+    }
+
+    /**
+     * 应用速度检查规则
+     */
+    private RiskRuleResult applyVelocityCheckRule(RiskContext context, RiskRuleResult.RiskRuleResultBuilder builder) {
+        Integer velocity = context.getVelocity();
+        if (velocity != null) {
+            builder.message(String.format("速度检查 %s 触发规则", velocity));
+        }
+        return builder.build();
+    }
+
+    /**
+     * 应用自定义规则
+     */
+    private RiskRuleResult applyCustomRule(RiskContext context, RiskRuleResult.RiskRuleResultBuilder builder) {
+        if (this.configuration != null && this.configuration.getCustomLogic() != null) {
+            return this.configuration.getCustomLogic().apply(context, builder);
+        }
+        return builder.message("自定义规则执行").build();
+    }
+
+    // ========== 枚举定义 ==========
+
+    /**
+     * 规则类型
+     */
+    public enum RuleType {
+        TRANSACTION_AMOUNT,      // 交易金额
+        TRANSACTION_FREQUENCY,   // 交易频率
+        LOCATION_RISK,          // 位置风险
+        DEVICE_RISK,            // 设备风险
+        USER_BEHAVIOR,          // 用户行为
+        BLACKLIST,              // 黑名单
+        VELOCITY_CHECK,         // 速度检查
+        CUSTOM                  // 自定义
+    }
+
+    /**
+     * 风险类型
+     */
+    public enum RiskType {
+        FRAUD,                  // 欺诈
+        MONEY_LAUNDERING,       // 洗钱
+        ACCOUNT_TAKEOVER,       // 账户盗用
+        CARD_THEFT,             // 盗卡
+        IDENTITY_THEFT,         // 身份盗用
+        CHARGEBACK_RISK,        // 退单风险
+        COMPLIANCE_RISK,        // 合规风险
+        CREDIT_RISK,            // 信用风险
+        OPERATION_RISK,         // 操作风险
+        SECURITY_RISK           // 安全风险
+    }
+
+    /**
+     * 规则状态
+     */
+    public enum RuleStatus {
+        ACTIVE,                 // 激活
+        INACTIVE,               // 停用
+        ARCHIVED,               // 归档
+        TESTING                 // 测试中
+    }
+
+    // ========== 事件定义 ==========
+
+    /**
+     * 规则创建事件
+     */
+    public static class RiskRuleCreatedEvent extends DomainEvent {
+        private final RiskRule rule;
+
+        public RiskRuleCreatedEvent(RiskRule rule) {
+            super();
+            this.rule = rule;
+        }
+
+        public RiskRule getRule() {
+            return rule;
+        }
+    }
+
+    /**
+     * 规则启用事件
+     */
+    public static class RiskRuleActivatedEvent extends DomainEvent {
+        private final RiskRule rule;
+
+        public RiskRuleActivatedEvent(RiskRule rule) {
+            super();
+            this.rule = rule;
+        }
+
+        public RiskRule getRule() {
+            return rule;
+        }
+    }
+
+    /**
+     * 规则停用事件
+     */
+    public static class RiskRuleDeactivatedEvent extends DomainEvent {
+        private final RiskRule rule;
+
+        public RiskRuleDeactivatedEvent(RiskRule rule) {
+            super();
+            this.rule = rule;
+        }
+
+        public RiskRule getRule() {
+            return rule;
+        }
+    }
+
+    /**
+     * 规则归档事件
+     */
+    public static class RiskRuleArchivedEvent extends DomainEvent {
+        private final RiskRule rule;
+
+        public RiskRuleArchivedEvent(RiskRule rule) {
+            super();
+            this.rule = rule;
+        }
+
+        public RiskRule getRule() {
+            return rule;
+        }
+    }
+
+    /**
+     * 规则配置更新事件
+     */
+    public static class RiskRuleConfigurationUpdatedEvent extends DomainEvent {
+        private final RiskRule rule;
+        private final RuleConfiguration oldConfiguration;
+        private final RuleConfiguration newConfiguration;
+
+        public RiskRuleConfigurationUpdatedEvent(RiskRule rule, RuleConfiguration oldConfiguration, RuleConfiguration newConfiguration) {
+            super();
+            this.rule = rule;
+            this.oldConfiguration = oldConfiguration;
+            this.newConfiguration = newConfiguration;
+        }
+
+        public RiskRule getRule() {
+            return rule;
+        }
+
+        public RuleConfiguration getOldConfiguration() {
+            return oldConfiguration;
+        }
+
+        public RuleConfiguration getNewConfiguration() {
+            return newConfiguration;
+        }
+    }
+
+    /**
+     * 规则动作更新事件
+     */
+    public static class RiskRuleActionUpdatedEvent extends DomainEvent {
+        private final RiskRule rule;
+        private final RiskAction oldAction;
+        private final RiskAction newAction;
+
+        public RiskRuleActionUpdatedEvent(RiskRule rule, RiskAction oldAction, RiskAction newAction) {
+            super();
+            this.rule = rule;
+            this.oldAction = oldAction;
+            this.newAction = newAction;
+        }
+
+        public RiskRule getRule() {
+            return rule;
+        }
+
+        public RiskAction getOldAction() {
+            return oldAction;
+        }
+
+        public RiskAction getNewAction() {
+            return newAction;
+        }
+    }
+
+    /**
+     * 规则分数更新事件
+     */
+    public static class RiskRuleScoreUpdatedEvent extends DomainEvent {
+        private final RiskRule rule;
+        private final Integer oldScore;
+        private final Integer newScore;
+
+        public RiskRuleScoreUpdatedEvent(RiskRule rule, Integer oldScore, Integer newScore) {
+            super();
+            this.rule = rule;
+            this.oldScore = oldScore;
+            this.newScore = newScore;
+        }
+
+        public RiskRule getRule() {
+            return rule;
+        }
+
+        public Integer getOldScore() {
+            return oldScore;
+        }
+
+        public Integer getNewScore() {
+            return newScore;
+        }
+    }
+
+    /**
+     * 规则执行事件
+     */
+    public static class RiskRuleExecutedEvent extends DomainEvent {
+        private final RiskRule rule;
+        private final RiskContext context;
+        private final RiskRuleResult result;
+
+        public RiskRuleExecutedEvent(RiskRule rule, RiskContext context, RiskRuleResult result) {
+            super();
+            this.rule = rule;
+            this.context = context;
+            this.result = result;
+        }
+
+        public RiskRule getRule() {
+            return rule;
+        }
+
+        public RiskContext getContext() {
+            return context;
+        }
+
+        public RiskRuleResult getResult() {
+            return result;
+        }
+    }
+
+    // ========== 内部类定义 ==========
+
+    /**
+     * 触发条件
      */
     @Data
-    @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class RuleAction {
-        private String actionId;
-        private String actionType;
-        private String actionName;
-        private String description;
-        private Map<String, Object> actionParams;
-        private Boolean required;
+    public static class TriggerCondition {
+        private Map<String, Object> conditions;
+        private String conditionExpression;
+        private Boolean caseSensitive;
+    }
+
+    /**
+     * 规则配置
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class RuleConfiguration {
+        private Boolean enabled;
         private Integer priority;
+        private Map<String, Object> parameters;
+        private ScoreAdjustmentFunction scoreAdjustment;
+        private CustomRuleLogic customLogic;
+        private Integer maxExecutionsPerDay;
+        private Long coolingPeriodMillis;
+
+        @FunctionalInterface
+        public interface ScoreAdjustmentFunction {
+            Integer apply(Integer baseScore, RiskContext context);
+        }
+
+        @FunctionalInterface
+        public interface CustomRuleLogic {
+            RiskRuleResult apply(RiskContext context, RiskRuleResult.RiskRuleResultBuilder builder);
+        }
     }
 
     /**
-     * 时间范围
+     * 规则元数据
      */
     @Data
-    @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class TimeRange {
-        private LocalDateTime startTime;
-        private LocalDateTime endTime;
-        private List<Integer> allowedDays; // 1-7 表示周一到周日
-        private List<Integer> allowedHours; // 0-23 表示小时
+    public static class RuleMetadata {
+        private String category;
+        private String subcategory;
+        private String source;
+        private String documentation;
+        private Boolean requiresReview;
+        private String ownerTeam;
+        private String contactEmail;
     }
 
     /**
-     * 规则统计信息
+     * 范围
      */
     @Data
-    @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class RuleStatistics {
-        private Long totalEvaluations;
-        private Long matchCount;
-        private Long hitCount;
-        private LocalDateTime lastEvaluationTime;
-        private LocalDateTime lastMatchTime;
-        private LocalDateTime lastHitTime;
-
-        public RuleStatistics() {
-            this.totalEvaluations = 0L;
-            this.matchCount = 0L;
-            this.hitCount = 0L;
-        }
-
-        public void addEvaluation(boolean matched, LocalDateTime evaluationTime) {
-            this.totalEvaluations++;
-            if (matched) {
-                this.matchCount++;
-                this.hitCount++;
-                this.lastMatchTime = evaluationTime;
-                this.lastHitTime = evaluationTime;
-            }
-            this.lastEvaluationTime = evaluationTime;
-        }
-
-        public Double getMatchRate() {
-            return totalEvaluations > 0 ? (double) matchCount / totalEvaluations * 100 : 0.0;
-        }
-
-        public Double getHitRate() {
-            return totalEvaluations > 0 ? (double) hitCount / totalEvaluations * 100 : 0.0;
-        }
+    public static class Range<T> {
+        private T min;
+        private T max;
     }
 }

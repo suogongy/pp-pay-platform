@@ -1,0 +1,405 @@
+.analytics-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.analytics-page-content {
+  padding: 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* 页面头部 */
+.analytics-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+  padding: 24px 32px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.analytics-page-title h1 {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: #262626;
+  line-height: 1.2;
+}
+
+.analytics-page-title p {
+  margin: 0;
+  font-size: 16px;
+  color: #8c8c8c;
+  line-height: 1.4;
+}
+
+.analytics-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 主要内容区域 */
+.analytics-page-main {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* 标签页样式 */
+.analytics-tabs {
+  margin-bottom: 0;
+}
+
+.analytics-tabs .ant-tabs-nav {
+  margin: 0;
+  padding: 0 32px;
+  background: #fafafa;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.analytics-tabs .ant-tabs-nav-wrap {
+  background: transparent;
+}
+
+.analytics-tabs .ant-tabs-tab {
+  padding: 16px 24px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #595959;
+  border: none;
+  background: transparent;
+  transition: all 0.3s ease;
+}
+
+.analytics-tabs .ant-tabs-tab:hover {
+  color: #1890ff;
+  background: rgba(24, 144, 255, 0.05);
+}
+
+.analytics-tabs .ant-tabs-tab.ant-tabs-tab-active {
+  color: #1890ff;
+  background: white;
+  border-bottom: 2px solid #1890ff;
+  margin-bottom: -1px;
+}
+
+.analytics-tabs .ant-tabs-tab-btn {
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.analytics-tabs .ant-tabs-tab-btn:focus,
+.analytics-tabs .ant-tabs-tab-btn:active {
+  color: #1890ff;
+}
+
+.analytics-tabs .ant-tabs-tab .anticon {
+  margin-right: 8px;
+  font-size: 16px;
+}
+
+.analytics-tabs .ant-tabs-content {
+  background: white;
+  padding: 0;
+}
+
+.analytics-tabs .ant-tabs-tabpane {
+  padding: 32px;
+  min-height: 600px;
+}
+
+/* 标签页内容 */
+.analytics-tab-content {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .analytics-page-content {
+    padding: 16px;
+  }
+
+  .analytics-page-header {
+    flex-direction: column;
+    gap: 20px;
+    align-items: stretch;
+    padding: 20px 24px;
+  }
+
+  .analytics-page-title h1 {
+    font-size: 24px;
+  }
+
+  .analytics-page-title p {
+    font-size: 14px;
+  }
+
+  .analytics-page-actions {
+    justify-content: flex-end;
+  }
+
+  .analytics-tabs .ant-tabs-nav {
+    padding: 0 24px;
+  }
+
+  .analytics-tabs .ant-tabs-tabpane {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .analytics-page-content {
+    padding: 12px;
+  }
+
+  .analytics-page-header {
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+
+  .analytics-page-title h1 {
+    font-size: 20px;
+  }
+
+  .analytics-page-title p {
+    font-size: 13px;
+  }
+
+  .analytics-page-actions {
+    justify-content: center;
+  }
+
+  .analytics-page-actions .ant-btn {
+    font-size: 13px;
+    padding: 8px 16px;
+  }
+
+  .analytics-tabs .ant-tabs-nav {
+    padding: 0 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .analytics-tabs .ant-tabs-tab {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  .analytics-tabs .ant-tabs-tabpane {
+    padding: 16px;
+    min-height: 500px;
+  }
+}
+
+@media (max-width: 576px) {
+  .analytics-page-header {
+    padding: 12px 16px;
+  }
+
+  .analytics-page-title h1 {
+    font-size: 18px;
+  }
+
+  .analytics-page-title p {
+    font-size: 12px;
+  }
+
+  .analytics-page-actions .ant-btn {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  .analytics-page-actions .ant-btn .anticon {
+    margin-right: 4px;
+  }
+
+  .analytics-tabs .ant-tabs-nav {
+    padding: 0 12px;
+  }
+
+  .analytics-tabs .ant-tabs-tab {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .analytics-tabs .ant-tabs-tab .anticon {
+    margin-right: 6px;
+    font-size: 14px;
+  }
+
+  .analytics-tabs .ant-tabs-tabpane {
+    padding: 12px;
+    min-height: 400px;
+  }
+}
+
+/* 加载状态 */
+.analytics-tab-content .ant-spin-container {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 错误状态 */
+.analytics-tab-content .ant-alert {
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+/* 卡片间距 */
+.analytics-tab-content .ant-card {
+  margin-bottom: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.analytics-tab-content .ant-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.analytics-tab-content .ant-card:last-child {
+  margin-bottom: 0;
+}
+
+/* 行间距调整 */
+.analytics-tab-content .ant-row {
+  margin-left: -12px;
+  margin-right: -12px;
+}
+
+.analytics-tab-content .ant-col {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+/* 深色主题支持 */
+@media (prefers-color-scheme: dark) {
+  .analytics-page {
+    background: #141414;
+  }
+
+  .analytics-page-header {
+    background: #1f1f1f;
+    color: #fff;
+  }
+
+  .analytics-page-title h1 {
+    color: #fff;
+  }
+
+  .analytics-page-title p {
+    color: #a6a6a6;
+  }
+
+  .analytics-page-main {
+    background: #1f1f1f;
+  }
+
+  .analytics-tabs .ant-tabs-nav {
+    background: #262626;
+    border-bottom-color: #434343;
+  }
+
+  .analytics-tabs .ant-tabs-tab {
+    color: #a6a6a6;
+  }
+
+  .analytics-tabs .ant-tabs-tab:hover {
+    color: #1890ff;
+    background: rgba(24, 144, 255, 0.1);
+  }
+
+  .analytics-tabs .ant-tabs-tab.ant-tabs-tab-active {
+    color: #1890ff;
+    background: #1f1f1f;
+  }
+
+  .analytics-tabs .ant-tabs-content {
+    background: #1f1f1f;
+  }
+
+  .analytics-tab-content .ant-card {
+    background: #262626;
+    border-color: #434343;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  .analytics-page {
+    background: white;
+  }
+
+  .analytics-page-header {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    margin-bottom: 20px;
+  }
+
+  .analytics-page-actions {
+    display: none;
+  }
+
+  .analytics-page-main {
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+
+  .analytics-tabs .ant-tabs-nav {
+    display: none;
+  }
+
+  .analytics-tabs .ant-tabs-tabpane {
+    padding: 20px;
+  }
+
+  .analytics-tab-content .ant-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    margin-bottom: 20px;
+    page-break-inside: avoid;
+  }
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: high) {
+  .analytics-page-header {
+    border: 2px solid #000;
+  }
+
+  .analytics-page-main {
+    border: 2px solid #000;
+  }
+
+  .analytics-tabs .ant-tabs-tab {
+    border: 1px solid #000;
+  }
+
+  .analytics-tabs .ant-tabs-tab.ant-tabs-tab-active {
+    border-bottom: 3px solid #000;
+  }
+
+  .analytics-tab-content .ant-card {
+    border: 2px solid #000;
+  }
+}

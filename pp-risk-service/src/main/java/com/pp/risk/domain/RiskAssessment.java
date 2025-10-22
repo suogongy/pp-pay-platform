@@ -1,34 +1,35 @@
-/**
- * 风险评估聚合根
- *
- * 管理风险评估的完整生命周期，包括风险识别、评估、决策和监控
- */
-
 package com.pp.risk.domain;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.domain.DomainEvents;
+import org.springframework.data.domain.AbstractAggregateRoot;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * 风险评估聚合根
+ *
+ * @author PP Team
+ * @version 1.0.0
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class RiskAssessment {
+@EqualsAndHashCode(callSuper = false)
+public class RiskAssessment extends AbstractAggregateRoot<String> {
 
     /**
      * 评估ID
      */
-    @Id
     private String assessmentId;
 
     /**
@@ -44,12 +45,42 @@ public class RiskAssessment {
     /**
      * 评估类型
      */
-    private RiskAssessmentType assessmentType;
+    private AssessmentType assessmentType;
 
     /**
      * 评估状态
      */
-    private RiskAssessmentStatus status;
+    private AssessmentStatus status;
+
+    /**
+     * 商户ID
+     */
+    private Long merchantId;
+
+    /**
+     * 用户ID
+     */
+    private String userId;
+
+    /**
+     * IP地址
+     */
+    private String ipAddress;
+
+    /**
+     * 设备指纹
+     */
+    private String deviceFingerprint;
+
+    /**
+     * 地理位置
+     */
+    private GeoLocation geoLocation;
+
+    /**
+     * 总体风险分数
+     */
+    private BigDecimal overallScore;
 
     /**
      * 风险等级
@@ -57,14 +88,9 @@ public class RiskAssessment {
     private RiskLevel riskLevel;
 
     /**
-     * 风险评分（0-100）
+     * 风险决策
      */
-    private Integer riskScore;
-
-    /**
-     * 评估决策
-     */
-    private RiskDecision decision;
+    private RiskDecision riskDecision;
 
     /**
      * 决策原因
@@ -72,79 +98,69 @@ public class RiskAssessment {
     private String decisionReason;
 
     /**
-     * 触发的风险规则列表
-     */
-    private List<TriggeredRule> triggeredRules;
-
-    /**
-     * 评估因素
-     */
-    private Map<String, Object> assessmentFactors;
-
-    /**
-     * 评估数据
-     */
-    private Map<String, Object> assessmentData;
-
-    /**
-     * 用户信息
-     */
-    private UserInfo userInfo;
-
-    /**
-     * 设备信息
-     */
-    private DeviceInfo deviceInfo;
-
-    /**
-     * 交易信息
-     */
-    private TransactionInfo transactionInfo;
-
-    /**
-     * 商户信息
-     */
-    private MerchantInfo merchantInfo;
-
-    /**
-     * 处理动作
-     */
-    private List<RiskAction> actions;
-
-    /**
-     * 审核状态
-     */
-    private ReviewStatus reviewStatus;
-
-    /**
-     * 审核人
-     */
-    private String reviewedBy;
-
-    /**
-     * 审核时间
-     */
-    private LocalDateTime reviewedAt;
-
-    /**
-     * 审核意见
-     */
-    private String reviewComments;
-
-    /**
      * 评估开始时间
      */
-    private LocalDateTime startedAt;
+    private LocalDateTime assessmentStartTime;
 
     /**
      * 评估完成时间
      */
-    private LocalDateTime completedAt;
+    private LocalDateTime assessmentEndTime;
 
     /**
-     * 下次评估时间
+     * 评估耗时（毫秒）
      */
-    private LocalDateTime nextAssessmentAt;
+    private Long assessmentDuration;
+
+    /**
+     * 评估版本
+     */
+    private Integer version;
+
+    /**
+     * 评估规则列表
+     */
+    private List<RuleEvaluation> ruleEvaluations;
+
+    /**
+     * 风险因素列表
+     */
+    private List<RiskFactor> riskFactors;
+
+    /**
+     * 缓解措施列表
+     */
+    private List<ResolutionAction> resolutionActions;
+
+    /**
+     * 处理建议
+     */
+    private String processingSuggestion;
+
+    /**
+     * 审核要求
+     */
+    private String verificationRequirement;
+
+    /**
+     * 自动处理标志
+     */
+    private Boolean autoProcessable;
+
+    /**
+     * 需要人工审核
+     */
+    private Boolean requiresManualReview;
+
+    /**
+     * 优先级
+     */
+    private Integer priority;
+
+    /**
+     * 到期时间
+     */
+    private LocalDateTime expiryTime;
 
     /**
      * 创建时间
@@ -157,457 +173,485 @@ public class RiskAssessment {
     private LocalDateTime updatedAt;
 
     /**
-     * 版本号（乐观锁）
+     * 创建者
      */
-    private Long version;
+    private String createdBy;
 
     /**
-     * 领域事件列表
+     * 更新者
      */
-    private transient final List<Object> domainEvents = new ArrayList<>();
+    private String updatedBy;
 
     /**
-     * 创建风险评估
+     * 构造函数 - 创建新的风险评估
      */
-    public static RiskAssessment create(String eventId, String eventType, RiskAssessmentType assessmentType,
-                                       UserInfo userInfo, DeviceInfo deviceInfo,
-                                       TransactionInfo transactionInfo, MerchantInfo merchantInfo) {
-        RiskAssessment assessment = RiskAssessment.builder()
-                .assessmentId(UUID.randomUUID().toString())
-                .eventId(eventId)
-                .eventType(eventType)
-                .assessmentType(assessmentType)
-                .status(RiskAssessmentStatus.PENDING)
-                .riskLevel(RiskLevel.UNKNOWN)
-                .riskScore(0)
-                .decision(RiskDecision.PENDING)
-                .triggeredRules(new ArrayList<>())
-                .assessmentFactors(new HashMap<>())
-                .assessmentData(new HashMap<>())
-                .userInfo(userInfo)
-                .deviceInfo(deviceInfo)
-                .transactionInfo(transactionInfo)
-                .merchantInfo(merchantInfo)
-                .actions(new ArrayList<>())
-                .reviewStatus(ReviewStatus.PENDING)
-                .startedAt(LocalDateTime.now())
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .version(1L)
-                .build();
+    public RiskAssessment(String eventId, String eventType, AssessmentType assessmentType,
+                         Long merchantId, String userId, String ipAddress, String deviceFingerprint) {
+        this.assessmentId = generateAssessmentId();
+        this.eventId = eventId;
+        this.eventType = eventType;
+        this.assessmentType = assessmentType;
+        this.status = AssessmentStatus.PENDING;
+        this.merchantId = merchantId;
+        this.userId = userId;
+        this.ipAddress = ipAddress;
+        this.deviceFingerprint = deviceFingerprint;
+        this.overallScore = BigDecimal.ZERO;
+        this.riskLevel = RiskLevel.UNKNOWN;
+        this.riskDecision = RiskDecision.PENDING;
+        this.assessmentStartTime = LocalDateTime.now();
+        this.version = 1;
+        this.ruleEvaluations = new ArrayList<>();
+        this.riskFactors = new ArrayList<>();
+        this.resolutionActions = new ArrayList<>();
+        this.autoProcessable = false;
+        this.requiresManualReview = false;
+        this.priority = 0;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+        this.createdBy = "SYSTEM";
+
+        // 设置默认到期时间（24小时后）
+        this.expiryTime = LocalDateTime.now().plusHours(24);
 
         // 发布风险评估创建事件
-        assessment.addDomainEvent(new RiskAssessmentCreatedEvent(
-                assessment.getAssessmentId(),
-                assessment.getEventId(),
-                assessment.getEventType(),
-                assessment.getAssessmentType(),
-                assessment.getUserInfo().getUserId(),
-                LocalDateTime.now()
+        registerEvent(new RiskAssessmentCreatedEvent(
+                assessmentId,
+                eventId,
+                assessmentType,
+                merchantId,
+                userId,
+                ipAddress,
+                createdAt
         ));
-
-        return assessment;
     }
 
     /**
      * 开始评估
      */
     public void startAssessment() {
-        if (status != RiskAssessmentStatus.PENDING) {
-            throw new IllegalStateException("只能对待评估状态的风险评估开始评估");
+        if (this.status != AssessmentStatus.PENDING) {
+            throw new IllegalStateException("风险评估状态不允许开始评估: " + this.status);
         }
 
-        this.status = RiskAssessmentStatus.ASSESSING;
-        this.startedAt = LocalDateTime.now();
+        this.status = AssessmentStatus.IN_PROGRESS;
+        this.assessmentStartTime = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
 
         // 发布评估开始事件
-        addDomainEvent(new RiskAssessmentStartedEvent(
+        registerEvent(new RiskAssessmentStartedEvent(
                 assessmentId,
                 eventId,
-                eventType,
                 assessmentType,
-                startedAt
+                assessmentStartTime
+        ));
+    }
+
+    /**
+     * 添加规则评估结果
+     */
+    public void addRuleEvaluation(String ruleId, String ruleName, String ruleType,
+                                 BigDecimal ruleScore, boolean triggered, String ruleResult) {
+        if (this.status != AssessmentStatus.IN_PROGRESS) {
+            throw new IllegalStateException("风险评估状态不允许添加规则评估: " + this.status);
+        }
+
+        RuleEvaluation evaluation = RuleEvaluation.builder()
+                .ruleId(ruleId)
+                .ruleName(ruleName)
+                .ruleType(ruleType)
+                .score(ruleScore)
+                .triggered(triggered)
+                .result(ruleResult)
+                .evaluationTime(LocalDateTime.now())
+                .build();
+
+        this.ruleEvaluations.add(evaluation);
+        this.updatedAt = LocalDateTime.now();
+
+        // 发布规则评估事件
+        registerEvent(new RuleEvaluationAddedEvent(
+                assessmentId,
+                ruleId,
+                ruleName,
+                ruleScore,
+                triggered,
+                ruleResult
+        ));
+    }
+
+    /**
+     * 添加风险因素
+     */
+    public void addRiskFactor(String factorType, String factorName, BigDecimal factorScore,
+                             String description, Map<String, Object> factorData) {
+        if (this.status != AssessmentStatus.IN_PROGRESS) {
+            throw new IllegalStateException("风险评估状态不允许添加风险因素: " + this.status);
+        }
+
+        RiskFactor factor = RiskFactor.builder()
+                .factorId(generateFactorId())
+                .factorType(factorType)
+                .factorName(factorName)
+                .score(factorScore)
+                .description(description)
+                .factorData(factorData)
+                .detectedTime(LocalDateTime.now())
+                .build();
+
+        this.riskFactors.add(factor);
+        this.updatedAt = LocalDateTime.now();
+
+        // 发布风险因素检测事件
+        registerEvent(new RiskFactorDetectedEvent(
+                assessmentId,
+                factorId,
+                factorType,
+                factorName,
+                factorScore,
+                description
         ));
     }
 
     /**
      * 完成评估
      */
-    public void completeAssessment(RiskLevel riskLevel, Integer riskScore, RiskDecision decision,
-                                  String decisionReason, List<TriggeredRule> triggeredRules,
-                                  Map<String, Object> assessmentFactors, Map<String, Object> assessmentData) {
-        if (status != RiskAssessmentStatus.ASSESSING) {
-            throw new IllegalStateException("只能对正在评估状态的风险评估完成评估");
+    public void completeAssessment() {
+        if (this.status != AssessmentStatus.IN_PROGRESS) {
+            throw new IllegalStateException("风险评估状态不允许完成评估: " + this.status);
         }
 
-        this.status = RiskAssessmentStatus.COMPLETED;
-        this.riskLevel = riskLevel;
-        this.riskScore = riskScore;
-        this.decision = decision;
-        this.decisionReason = decisionReason;
-        this.triggeredRules = triggeredRules != null ? new ArrayList<>(triggeredRules) : new ArrayList<>();
-        this.assessmentFactors = assessmentFactors != null ? new HashMap<>(assessmentFactors) : new HashMap<>();
-        this.assessmentData = assessmentData != null ? new HashMap<>(assessmentData) : new HashMap<>();
-        this.completedAt = LocalDateTime.now();
+        this.status = AssessmentStatus.COMPLETED;
+        this.assessmentEndTime = LocalDateTime.now();
+        this.assessmentDuration = calculateAssessmentDuration();
         this.updatedAt = LocalDateTime.now();
+
+        // 计算最终风险分数和等级
+        calculateFinalRiskScore();
+        determineRiskLevel();
+        makeRiskDecision();
+        generateProcessingSuggestion();
 
         // 发布评估完成事件
-        addDomainEvent(new RiskAssessmentCompletedEvent(
+        registerEvent(new RiskAssessmentCompletedEvent(
                 assessmentId,
                 eventId,
-                eventType,
+                overallScore,
                 riskLevel,
-                riskScore,
-                decision,
-                decisionReason,
-                triggeredRules,
-                completedAt
+                riskDecision,
+                assessmentEndTime,
+                assessmentDuration
         ));
-
-        // 自动执行风险动作
-        executeRiskActions(decision);
     }
 
     /**
-     * 更新评估决策
+     * 失败评估
      */
-    public void updateDecision(RiskDecision newDecision, String reason, String updatedBy) {
-        if (status != RiskAssessmentStatus.COMPLETED) {
-            throw new IllegalStateException("只能对已完成状态的风险评估更新决策");
+    public void failAssessment(String errorMessage) {
+        if (this.status != AssessmentStatus.IN_PROGRESS) {
+            throw new IllegalStateException("风险评估状态不允许失败: " + this.status);
         }
 
-        RiskDecision oldDecision = this.decision;
-        this.decision = newDecision;
-        this.decisionReason = reason;
+        this.status = AssessmentStatus.FAILED;
+        this.assessmentEndTime = LocalDateTime.now();
+        this.assessmentDuration = calculateAssessmentDuration();
+        this.decisionReason = "评估失败: " + errorMessage;
         this.updatedAt = LocalDateTime.now();
 
-        // 发布决策更新事件
-        addDomainEvent(new RiskDecisionUpdatedEvent(
+        // 发布评估失败事件
+        registerEvent(new RiskAssessmentFailedEvent(
                 assessmentId,
                 eventId,
-                oldDecision,
-                newDecision,
-                reason,
-                updatedBy,
-                LocalDateTime.now()
+                errorMessage,
+                assessmentEndTime
         ));
     }
 
     /**
-     * 提交审核
+     * 超时评估
      */
-    public void submitForReview(String reason) {
-        if (status != RiskAssessmentStatus.COMPLETED) {
-            throw new IllegalStateException("只能对已完成状态的风险评估提交审核");
+    public void timeoutAssessment() {
+        if (this.status != AssessmentStatus.IN_PROGRESS) {
+            throw new IllegalStateException("风险评估状态不允许超时: " + this.status);
         }
 
-        this.reviewStatus = ReviewStatus.SUBMITTED;
+        this.status = AssessmentStatus.TIMEOUT;
+        this.assessmentEndTime = LocalDateTime.now();
+        this.assessmentDuration = calculateAssessmentDuration();
+        this.decisionReason = "评估超时";
         this.updatedAt = LocalDateTime.now();
 
-        // 发布审核提交事件
-        addDomainEvent(new RiskAssessmentSubmittedForReviewEvent(
+        // 发布评估超时事件
+        registerEvent(new RiskAssessmentTimeoutEvent(
                 assessmentId,
                 eventId,
-                riskLevel,
-                decision,
-                reason,
-                LocalDateTime.now()
-        ));
-    }
-
-    /**
-     * 完成审核
-     */
-    public void completeReview(ReviewStatus reviewStatus, String reviewedBy, String reviewComments) {
-        if (this.reviewStatus != ReviewStatus.SUBMITTED) {
-            throw new IllegalStateException("只能对已提交审核状态的风险评估完成审核");
-        }
-
-        this.reviewStatus = reviewStatus;
-        this.reviewedBy = reviewedBy;
-        this.reviewComments = reviewComments;
-        this.reviewedAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-
-        // 发布审核完成事件
-        addDomainEvent(new RiskAssessmentReviewCompletedEvent(
-                assessmentId,
-                eventId,
-                reviewStatus,
-                reviewedBy,
-                reviewComments,
-                reviewedAt
-        ));
-
-        // 如果审核通过，自动执行相应动作
-        if (reviewStatus == ReviewStatus.APPROVED) {
-            handleApprovedReview();
-        } else if (reviewStatus == ReviewStatus.REJECTED) {
-            handleRejectedReview();
-        }
-    }
-
-    /**
-     * 添加风险动作
-     */
-    public void addRiskAction(RiskActionType actionType, String description, Map<String, Object> actionData) {
-        RiskAction action = RiskAction.builder()
-                .actionId(UUID.randomUUID().toString())
-                .actionType(actionType)
-                .description(description)
-                .actionData(actionData != null ? new HashMap<>(actionData) : new HashMap<>())
-                .status(RiskActionStatus.PENDING)
-                .createdAt(LocalDateTime.now())
-                .build();
-
-        this.actions.add(action);
-        this.updatedAt = LocalDateTime.now();
-
-        // 发布动作添加事件
-        addDomainEvent(new RiskActionAddedEvent(
-                assessmentId,
-                action.getActionId(),
-                actionType,
-                description,
-                LocalDateTime.now()
-        ));
-    }
-
-    /**
-     * 更新动作状态
-     */
-    public void updateActionStatus(String actionId, RiskActionStatus status, String result) {
-        RiskAction action = findActionById(actionId);
-        if (action == null) {
-            throw new IllegalArgumentException("动作不存在: " + actionId);
-        }
-
-        RiskActionStatus oldStatus = action.getStatus();
-        action.setStatus(status);
-        action.setResult(result);
-        action.setUpdatedAt(LocalDateTime.now());
-        this.updatedAt = LocalDateTime.now();
-
-        // 发布动作状态更新事件
-        addDomainEvent(new RiskActionStatusUpdatedEvent(
-                assessmentId,
-                actionId,
-                oldStatus,
-                status,
-                result,
-                LocalDateTime.now()
+                assessmentEndTime
         ));
     }
 
     /**
      * 重新评估
      */
-    public void reassessment(String reason) {
-        if (status != RiskAssessmentStatus.COMPLETED) {
-            throw new IllegalStateException("只能对已完成状态的风险评估重新评估");
+    public void reevaluate(String operator) {
+        if (this.status != AssessmentStatus.COMPLETED &&
+            this.status != AssessmentStatus.FAILED &&
+            this.status != AssessmentStatus.TIMEOUT) {
+            throw new IllegalStateException("风险评估状态不允许重新评估: " + this.status);
         }
 
-        this.status = RiskAssessmentStatus.REASSESSMENT;
-        this.startedAt = LocalDateTime.now();
+        AssessmentStatus previousStatus = this.status;
+        this.status = AssessmentStatus.PENDING;
+        this.overallScore = BigDecimal.ZERO;
+        this.riskLevel = RiskLevel.UNKNOWN;
+        this.riskDecision = RiskDecision.PENDING;
+        this.decisionReason = null;
+        this.ruleEvaluations.clear();
+        this.riskFactors.clear();
+        this.resolutionActions.clear();
+        this.version = this.version + 1;
+        this.updatedBy = operator;
         this.updatedAt = LocalDateTime.now();
 
         // 发布重新评估事件
-        addDomainEvent(new RiskAssessmentReassessmentEvent(
+        registerEvent(new RiskAssessmentReevaluatedEvent(
                 assessmentId,
                 eventId,
-                reason,
-                LocalDateTime.now()
+                previousStatus,
+                operator,
+                updatedAt
         ));
     }
 
     /**
-     * 取消评估
+     * 添加缓解措施
      */
-    public void cancel(String reason) {
-        if (status == RiskAssessmentStatus.CANCELLED) {
-            throw new IllegalStateException("评估已取消");
+    public void addResolutionAction(String actionType, String actionDescription, String assignee) {
+        ResolutionAction action = ResolutionAction.builder()
+                .actionId(generateActionId())
+                .actionType(actionType)
+                .description(actionDescription)
+                .assignee(assignee)
+                .status(ResolutionStatus.PENDING)
+                .createdTime(LocalDateTime.now())
+                .build();
+
+        this.resolutionActions.add(action);
+        this.updatedAt = LocalDateTime.now();
+
+        // 发布缓解措施添加事件
+        registerEvent(new ResolutionActionAddedEvent(
+                assessmentId,
+                actionId,
+                actionType,
+                actionDescription,
+                assignee
+        ));
+    }
+
+    /**
+     * 更新地理位置
+     */
+    public void updateGeoLocation(String country, String region, String city, double latitude, double longitude) {
+        this.geoLocation = GeoLocation.builder()
+                .country(country)
+                .region(region)
+                .city(city)
+                .latitude(latitude)
+                .longitude(longitude)
+                .detectedTime(LocalDateTime.now())
+                .build();
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    /**
+     * 计算最终风险分数
+     */
+    private void calculateFinalRiskScore() {
+        // 基于规则评估分数计算
+        BigDecimal ruleScoreSum = ruleEvaluations.stream()
+                .filter(RuleEvaluation::getTriggered)
+                .map(RuleEvaluation::getScore)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 基于风险因素分数计算
+        BigDecimal factorScoreSum = riskFactors.stream()
+                .map(RiskFactor::getScore)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 综合计算最终分数（规则权重70%，因素权重30%）
+        this.overallScore = ruleScoreSum.multiply(BigDecimal.valueOf(0.7))
+                .add(factorScoreSum.multiply(BigDecimal.valueOf(0.3)))
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * 确定风险等级
+     */
+    private void determineRiskLevel() {
+        BigDecimal score = this.overallScore;
+
+        if (score.compareTo(BigDecimal.valueOf(80)) >= 0) {
+            this.riskLevel = RiskLevel.HIGH;
+        } else if (score.compareTo(BigDecimal.valueOf(60)) >= 0) {
+            this.riskLevel = RiskLevel.MEDIUM;
+        } else if (score.compareTo(BigDecimal.valueOf(40)) >= 0) {
+            this.riskLevel = RiskLevel.LOW;
+        } else {
+            this.riskLevel = RiskLevel.VERY_LOW;
         }
 
-        this.status = RiskAssessmentStatus.CANCELLED;
-        this.updatedAt = LocalDateTime.now();
+        // 检查高风险因素
+        boolean hasHighRiskFactors = riskFactors.stream()
+                .any(factor -> factor.getScore().compareTo(BigDecimal.valueOf(50)) >= 0);
 
-        // 发布评估取消事件
-        addDomainEvent(new RiskAssessmentCancelledEvent(
-                assessmentId,
-                eventId,
-                reason,
-                LocalDateTime.now()
-        ));
+        if (hasHighRiskFactors && this.riskLevel == RiskLevel.LOW) {
+            this.riskLevel = RiskLevel.MEDIUM;
+        } else if (hasHighRiskFactors) {
+            this.riskLevel = RiskLevel.HIGH;
+        }
     }
 
     /**
-     * 计划下次评估
+     * 做出风险决策
      */
-    public void scheduleNextAssessment(LocalDateTime nextAssessmentTime) {
-        this.nextAssessmentAt = nextAssessmentTime;
-        this.updatedAt = LocalDateTime.now();
+    private void makeRiskDecision() {
+        switch (riskLevel) {
+            case VERY_LOW:
+                this.riskDecision = RiskDecision.APPROVE;
+                this.autoProcessable = true;
+                this.requiresManualReview = false;
+                break;
+            case LOW:
+                this.riskDecision = RiskDecision.APPROVE;
+                this.autoProcessable = true;
+                this.requiresManualReview = false;
+                break;
+            case MEDIUM:
+                this.riskDecision = RiskDecision.REVIEW;
+                this.autoProcessable = false;
+                this.requiresManualReview = true;
+                break;
+            case HIGH:
+                this.riskDecision = RiskDecision.REJECT;
+                this.autoProcessable = false;
+                this.requiresManualReview = true;
+                break;
+            default:
+                this.riskDecision = RiskDecision.PENDING;
+                this.autoProcessable = false;
+                this.requiresManualReview = true;
+        }
 
-        // 发布下次评估计划事件
-        addDomainEvent(new NextAssessmentScheduledEvent(
-                assessmentId,
-                eventId,
-                nextAssessmentTime,
-                LocalDateTime.now()
-        ));
+        // 设置决策原因
+        this.decisionReason = String.format("基于风险等级%s（分数：%s）的决策",
+                riskLevel.getDescription(), overallScore.toString());
+
+        // 设置优先级
+        this.priority = riskLevel.getPriority();
     }
 
     /**
-     * 执行风险动作
+     * 生成处理建议
      */
-    private void executeRiskActions(RiskDecision decision) {
-        switch (decision) {
+    private void generateProcessingSuggestion() {
+        StringBuilder suggestion = new StringBuilder();
+
+        switch (riskDecision) {
             case APPROVE:
-                // 审核通过，无需特殊动作
+                suggestion.append("交易风险较低，可以正常处理。");
+                if (autoProcessable) {
+                    suggestion.append("建议启用自动化处理。");
+                }
+                break;
+            case REVIEW:
+                suggestion.append("交易存在一定风险，建议进行人工审核。");
+                suggestion.append("请检查相关风险因素和规则评估结果。");
                 break;
             case REJECT:
-                addRiskAction(RiskActionType.BLOCK_TRANSACTION, "交易被拒绝", 
-                        Map.of("reason", decisionReason, "riskScore", riskScore));
+                suggestion.append("交易风险较高，建议拒绝处理。");
+                suggestion.append("请联系客户核实交易信息。");
                 break;
-            case MANUAL_REVIEW:
-                addRiskAction(RiskActionType.ESCALATE_TO_REVIEW, "需要人工审核", 
-                        Map.of("reason", decisionReason, "riskScore", riskScore));
-                break;
-            case FRAUD_ALERT:
-                addRiskAction(RiskActionType.FRAUD_ALERT, "欺诈警报", 
-                        Map.of("reason", decisionReason, "riskScore", riskScore));
-                addRiskAction(RiskActionType.BLOCK_TRANSACTION, "交易被冻结", 
-                        Map.of("reason", "高风险交易，需要人工审核"));
-                break;
+            default:
+                suggestion.append("无法确定处理建议，请进行人工审核。");
         }
+
+        // 添加具体建议
+        if (!riskFactors.isEmpty()) {
+            suggestion.append("主要风险因素：");
+            riskFactors.stream()
+                    .sorted((f1, f2) -> f2.getScore().compareTo(f1.getScore()))
+                    .limit(3)
+                    .forEach(factor -> suggestion.append(factor.getFactorName()).append("、"));
+        }
+
+        this.processingSuggestion = suggestion.toString();
     }
 
     /**
-     * 处理审核通过
+     * 计算评估耗时
      */
-    private void handleApprovedReview() {
-        // 审核通过后的处理逻辑
-        addDomainEvent(new RiskAssessmentApprovedEvent(
-                assessmentId,
-                eventId,
-                decision,
-                reviewedBy,
-                LocalDateTime.now()
-        ));
+    private Long calculateAssessmentDuration() {
+        if (assessmentStartTime != null && assessmentEndTime != null) {
+            return java.time.Duration.between(assessmentStartTime, assessmentEndTime).toMillis();
+        }
+        return null;
     }
 
     /**
-     * 处理审核拒绝
+     * 检查是否已过期
      */
-    private void handleRejectedReview() {
-        // 审核拒绝后的处理逻辑
-        addDomainEvent(new RiskAssessmentRejectedEvent(
-                assessmentId,
-                eventId,
-                decision,
-                reviewComments,
-                reviewedBy,
-                LocalDateTime.now()
-        ));
+    public boolean isExpired() {
+        return expiryTime != null && LocalDateTime.now().isAfter(expiryTime);
     }
 
     /**
-     * 查找动作
+     * 检查是否可以重新评估
      */
-    private RiskAction findActionById(String actionId) {
-        return actions.stream()
-                .filter(action -> action.getActionId().equals(actionId))
-                .findFirst()
-                .orElse(null);
+    public boolean canReevaluate() {
+        return status == AssessmentStatus.COMPLETED ||
+               status == AssessmentStatus.FAILED ||
+               status == AssessmentStatus.TIMEOUT;
     }
 
     /**
-     * 添加领域事件
+     * 生成评估ID
      */
-    private void addDomainEvent(Object event) {
-        domainEvents.add(event);
+    private String generateAssessmentId() {
+        return "RA-" + System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 
     /**
-     * 获取领域事件
+     * 生成因素ID
      */
-    @DomainEvents
-    public List<Object> getDomainEvents() {
-        return new ArrayList<>(domainEvents);
+    private String generateFactorId() {
+        return "RF-" + System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 
     /**
-     * 清空领域事件
+     * 生成动作ID
      */
-    public void clearDomainEvents() {
-        domainEvents.clear();
+    private String generateActionId() {
+        return "AC-" + System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 
-    // 业务方法
+    // ========== 枚举定义 ==========
 
     /**
-     * 是否可以重新评估
+     * 评估类型枚举
      */
-    public boolean canReassess() {
-        return status == RiskAssessmentStatus.COMPLETED;
-    }
-
-    /**
-     * 是否需要人工审核
-     */
-    public boolean needsManualReview() {
-        return decision == RiskDecision.MANUAL_REVIEW || 
-               riskLevel == RiskLevel.HIGH || 
-               riskLevel == RiskLevel.CRITICAL;
-    }
-
-    /**
-     * 是否已完成
-     */
-    public boolean isCompleted() {
-        return status == RiskAssessmentStatus.COMPLETED;
-    }
-
-    /**
-     * 是否有正在进行的动作
-     */
-    public boolean hasPendingActions() {
-        return actions.stream()
-                .anyMatch(action -> action.getStatus() == RiskActionStatus.PENDING ||
-                                   action.getStatus() == RiskActionStatus.IN_PROGRESS);
-    }
-
-    /**
-     * 获取风险等级描述
-     */
-    public String getRiskLevelDescription() {
-        return riskLevel != null ? riskLevel.getDescription() : "未知";
-    }
-
-    /**
-     * 获取决策描述
-     */
-    public String getDecisionDescription() {
-        return decision != null ? decision.getDescription() : "待决策";
-    }
-
-    // 枚举定义
-
-    /**
-     * 风险评估类型
-     */
-    public enum RiskAssessmentType {
-        PAYMENT_TRANSACTION("支付交易"),
-        USER_REGISTRATION("用户注册"),
-        LOGIN_ATTEMPT("登录尝试"),
-        MERCHANT_ONBOARDING("商户入驻"),
-        TRANSACTION_PATTERN("交易模式"),
-        DEVICE_FINGERPRINT("设备指纹"),
-        BEHAVIOR_ANALYSIS("行为分析");
+    public enum AssessmentType {
+        TRANSACTION("交易风险评估"),
+        USER("用户风险评估"),
+        MERCHANT("商户风险评估"),
+        DEVICE("设备风险评估"),
+        LOCATION("地理位置风险评估"),
+        BEHAVIOR("行为风险评估"),
+        REAL_TIME("实时风险评估"),
+        BATCH("批量风险评估");
 
         private final String description;
 
-        RiskAssessmentType(String description) {
+        AssessmentType(String description) {
             this.description = description;
         }
 
@@ -617,18 +661,19 @@ public class RiskAssessment {
     }
 
     /**
-     * 风险评估状态
+     * 评估状态枚举
      */
-    public enum RiskAssessmentStatus {
+    public enum AssessmentStatus {
         PENDING("待评估"),
-        ASSESSING("评估中"),
+        IN_PROGRESS("评估中"),
         COMPLETED("已完成"),
-        REASSESSMENT("重新评估"),
+        FAILED("评估失败"),
+        TIMEOUT("评估超时"),
         CANCELLED("已取消");
 
         private final String description;
 
-        RiskAssessmentStatus(String description) {
+        AssessmentStatus(String description) {
             this.description = description;
         }
 
@@ -638,112 +683,78 @@ public class RiskAssessment {
     }
 
     /**
-     * 风险等级
+     * 风险等级枚举
      */
     public enum RiskLevel {
-        UNKNOWN("未知", 0),
-        LOW("低风险", 1),
-        MEDIUM("中风险", 2),
-        HIGH("高风险", 3),
-        CRITICAL("极高风险", 4);
+        VERY_LOW("极低风险", 10, 1),
+        LOW("低风险", 30, 2),
+        MEDIUM("中风险", 60, 3),
+        HIGH("高风险", 80, 4),
+        UNKNOWN("未知风险", 0, 0);
 
         private final String description;
-        private final int level;
+        private final Integer priority;
+        private final Integer scoreThreshold;
 
-        RiskLevel(String description, int level) {
+        RiskLevel(String description, Integer priority, Integer scoreThreshold) {
             this.description = description;
-            this.level = level;
+            this.priority = priority;
+            this.scoreThreshold = scoreThreshold;
         }
 
         public String getDescription() {
             return description;
         }
 
-        public int getLevel() {
-            return level;
+        public Integer getPriority() {
+            return priority;
+        }
+
+        public Integer getScoreThreshold() {
+            return scoreThreshold;
         }
     }
 
     /**
-     * 风险决策
+     * 风险决策枚举
      */
     public enum RiskDecision {
-        PENDING("待决策"),
-        APPROVE("审核通过"),
-        REJECT("拒绝"),
-        MANUAL_REVIEW("人工审核"),
-        FRAUD_ALERT("欺诈警报");
+        APPROVE("批准", "风险较低，可以正常处理"),
+        REVIEW("审核", "需要人工审核"),
+        REJECT("拒绝", "风险较高，建议拒绝"),
+        PENDING("待定", "无法确定处理方式"),
+        BLOCK("阻止", "存在严重风险，立即阻止");
 
         private final String description;
+        private final String reason;
 
-        RiskDecision(String description) {
+        RiskDecision(String description, String reason) {
             this.description = description;
+            this.reason = reason;
         }
 
         public String getDescription() {
             return description;
         }
-    }
 
-    /**
-     * 审核状态
-     */
-    public enum ReviewStatus {
-        PENDING("待审核"),
-        SUBMITTED("已提交"),
-        IN_REVIEW("审核中"),
-        APPROVED("已通过"),
-        REJECTED("已拒绝"),
-        CANCELLED("已取消");
-
-        private final String description;
-
-        ReviewStatus(String description) {
-            this.description = description;
-        }
-
-        public String getDescription() {
-            return description;
+        public String getReason() {
+            return reason;
         }
     }
 
     /**
-     * 风险动作类型
+     * 解决状态枚举
      */
-    public enum RiskActionType {
-        BLOCK_TRANSACTION("阻止交易"),
-        FREEZE_ACCOUNT("冻结账户"),
-        ADD_TO_WATCHLIST("加入观察名单"),
-        ESCALATE_TO_REVIEW("提交审核"),
-        FRAUD_ALERT("欺诈警报"),
-        ADDITIONAL_VERIFICATION("额外验证"),
-        LIMIT_TRANSACTION("限制交易"),
-        MONITOR_USER("监控用户");
-
-        private final String description;
-
-        RiskActionType(String description) {
-            this.description = description;
-        }
-
-        public String getDescription() {
-            return description;
-        }
-    }
-
-    /**
-     * 风险动作状态
-     */
-    public enum RiskActionStatus {
-        PENDING("待执行"),
-        IN_PROGRESS("执行中"),
+    public enum ResolutionStatus {
+        PENDING("待处理"),
+        IN_PROGRESS("处理中"),
         COMPLETED("已完成"),
-        FAILED("执行失败"),
+        FAILED("处理失败"),
         CANCELLED("已取消");
 
         private final String description;
 
-        RiskActionStatus(String description) {
+        ResolutionStatus(String description) {
             this.description = description;
         }
 
@@ -752,128 +763,205 @@ public class RiskAssessment {
         }
     }
 
-    // 嵌套类定义
+    // ========== 事件类 ==========
 
     /**
-     * 触发的规则
+     * 风险评估创建事件
+     */
+    @Data
+    @AllArgsConstructor
+    public static class RiskAssessmentCreatedEvent {
+        private String assessmentId;
+        private String eventId;
+        private AssessmentType assessmentType;
+        private Long merchantId;
+        private String userId;
+        private String ipAddress;
+        private LocalDateTime occurredAt = LocalDateTime.now();
+    }
+
+    /**
+     * 风险评估开始事件
+     */
+    @Data
+    @AllArgsConstructor
+    public static class RiskAssessmentStartedEvent {
+        private String assessmentId;
+        private String eventId;
+        private AssessmentType assessmentType;
+        private LocalDateTime assessmentStartTime;
+        private LocalDateTime occurredAt = LocalDateTime.now();
+    }
+
+    /**
+     * 规则评估添加事件
+     */
+    @Data
+    @AllArgsConstructor
+    public static class RuleEvaluationAddedEvent {
+        private String assessmentId;
+        private String ruleId;
+        private String ruleName;
+        private BigDecimal ruleScore;
+        private boolean triggered;
+        private String ruleResult;
+        private LocalDateTime occurredAt = LocalDateTime.now();
+    }
+
+    /**
+     * 风险因素检测事件
+     */
+    @Data
+    @AllArgsConstructor
+    public static class RiskFactorDetectedEvent {
+        private String assessmentId;
+        private String factorId;
+        private String factorType;
+        private String factorName;
+        private BigDecimal factorScore;
+        private String description;
+        private LocalDateTime occurredAt = LocalDateTime.now();
+    }
+
+    /**
+     * 风险评估完成事件
+     */
+    @Data
+    @AllArgsConstructor
+    public static class RiskAssessmentCompletedEvent {
+        private String assessmentId;
+        private String eventId;
+        private BigDecimal overallScore;
+        private RiskLevel riskLevel;
+        private RiskDecision riskDecision;
+        private LocalDateTime assessmentEndTime;
+        private Long assessmentDuration;
+        private LocalDateTime occurredAt = LocalDateTime.now();
+    }
+
+    /**
+     * 风险评估失败事件
+     */
+    @Data
+    @AllArgsConstructor
+    public static class RiskAssessmentFailedEvent {
+        private String assessmentId;
+        private String eventId;
+        private String errorMessage;
+        private LocalDateTime assessmentEndTime;
+        private LocalDateTime occurredAt = LocalDateTime.now();
+    }
+
+    /**
+     * 风险评估超时事件
+     */
+    @Data
+    @AllArgsConstructor
+    public static class RiskAssessmentTimeoutEvent {
+        private String assessmentId;
+        private String eventId;
+        private LocalDateTime assessmentEndTime;
+        private LocalDateTime occurredAt = LocalDateTime.now();
+    }
+
+    /**
+     * 风险评估重新评估事件
+     */
+    @Data
+    @AllArgsConstructor
+    public static class RiskAssessmentReevaluatedEvent {
+        private String assessmentId;
+        private String eventId;
+        private AssessmentStatus previousStatus;
+        private String operator;
+        private LocalDateTime reevaluatedAt;
+        private LocalDateTime occurredAt = LocalDateTime.now();
+    }
+
+    /**
+     * 缓解措施添加事件
+     */
+    @Data
+    @AllArgsConstructor
+    public static class ResolutionActionAddedEvent {
+        private String assessmentId;
+        private String actionId;
+        private String actionType;
+        private String actionDescription;
+        private String assignee;
+        private LocalDateTime occurredAt = LocalDateTime.now();
+    }
+
+    // ========== 内部类定义 ==========
+
+    /**
+     * 地理位置
      */
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class TriggeredRule {
+    public static class GeoLocation {
+        private String country;
+        private String region;
+        private String city;
+        private double latitude;
+        private double longitude;
+        private String isp;
+        private String timezone;
+        private LocalDateTime detectedTime;
+    }
+
+    /**
+     * 规则评估
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class RuleEvaluation {
         private String ruleId;
         private String ruleName;
         private String ruleType;
-        private Integer ruleWeight;
-        private Integer ruleScore;
-        private String ruleCondition;
-        private Map<String, Object> ruleData;
-        private LocalDateTime triggeredAt;
-    }
-
-    /**
-     * 用户信息
-     */
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class UserInfo {
-        private String userId;
-        private String userName;
-        private String email;
-        private String phone;
-        private String userType;
-        private String registrationTime;
-        private String registrationIp;
-        private String registrationDevice;
-        private Integer accountAge;
-        private Boolean isVerified;
-        private String riskLevel;
-        private Map<String, Object> attributes;
-    }
-
-    /**
-     * 设备信息
-     */
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class DeviceInfo {
-        private String deviceId;
-        private String deviceType;
-        private String deviceFingerprint;
-        private String operatingSystem;
-        private String browser;
-        private String ip;
-        private String location;
-        private String isp;
-        private Boolean isProxy;
-        private Boolean isVpn;
-        private Boolean isTor;
-        private Integer deviceRiskScore;
-        private Map<String, Object> attributes;
-    }
-
-    /**
-     * 交易信息
-     */
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class TransactionInfo {
-        private String transactionId;
-        private String transactionType;
-        private java.math.BigDecimal amount;
-        private String currency;
-        private String paymentMethod;
-        private String paymentChannel;
-        private String merchantId;
-        private String description;
-        private String sourceAccount;
-        private String destinationAccount;
-        private LocalDateTime transactionTime;
-        private Map<String, Object> attributes;
-    }
-
-    /**
-     * 商户信息
-     */
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class MerchantInfo {
-        private String merchantId;
-        private String merchantName;
-        private String businessType;
-        private String registrationTime;
-        private String licenseNumber;
-        private String riskLevel;
-        private Boolean isActive;
-        private Map<String, Object> attributes;
-    }
-
-    /**
-     * 风险动作
-     */
-    @Data
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class RiskAction {
-        private String actionId;
-        private RiskActionType actionType;
-        private String description;
-        private Map<String, Object> actionData;
-        private RiskActionStatus status;
+        private BigDecimal score;
+        private boolean triggered;
         private String result;
-        private LocalDateTime createdAt;
-        private LocalDateTime updatedAt;
-        private LocalDateTime executedAt;
-        private String executedBy;
+        private String evaluationDetails;
+        private LocalDateTime evaluationTime;
+    }
+
+    /**
+     * 风险因素
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class RiskFactor {
+        private String factorId;
+        private String factorType;
+        private String factorName;
+        private BigDecimal score;
+        private String description;
+        private Map<String, Object> factorData;
+        private LocalDateTime detectedTime;
+    }
+
+    /**
+     * 缓解措施
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ResolutionAction {
+        private String actionId;
+        private String actionType;
+        private String description;
+        private String assignee;
+        private ResolutionStatus status;
+        private LocalDateTime createdTime;
+        private LocalDateTime completedTime;
+        private String result;
     }
 }
